@@ -25,6 +25,11 @@
    that choice is picked, and put back when another choice is picked. Optional
    forcesNote: 'text'  is shown on the setup screen while it is forcing.
 
+   A choice can be limited to certain formats: add  formats: ['regular']  (format
+   ids). It is only shown while one of those formats is picked, and if it was
+   picked when the format changes, the group goes back to its default. Leave
+   formats out = shown for every format.
+
    A choice can be locked while it is in development: add  locked: true  to it.
    It shows blurred with a lock icon, and clicking it opens a "coming soon"
    popup instead of selecting it. Delete the line to unlock it.
@@ -52,9 +57,7 @@ const SETUP_OPTIONS = [
     default: 'regular',
     choices: [
       { id: 'regular',          label: 'Regular' },
-      { id: 'lipsync-legacy',   label: 'Lip Sync Legacy',
-        forces: { premiere: 'regular', finale: 'top3', extras: [] },
-        forcesNote: 'Lip Sync Legacy uses a Regular premiere and a Top 3 finale, with no extras for now.' },
+      { id: 'lipsync-legacy',   label: 'Lip Sync Legacy' },
       { id: 'lipsync-assassin', label: 'Lip Sync Assassin', locked: true }
     ]
   },
@@ -67,8 +70,9 @@ const SETUP_OPTIONS = [
     default: 'regular',
     choices: [
       { id: 'regular',          label: 'Regular Premiere' },
-      { id: 'top2',             label: 'Top 2 Premiere' },
-      { id: 'split',            label: 'Split Premiere' }
+      { id: 'top2',             label: 'Top 2 Premiere',  formats: ['regular'] },
+      { id: 'split',            label: 'Split Premiere',  formats: ['regular'] },
+      { id: 'nonelim',          label: 'Non Elimination Premiere', formats: ['lipsync-legacy'] }
     ]
   },
 
@@ -93,7 +97,7 @@ const SETUP_OPTIONS = [
     defaults: [],
     choices: [
       { id: 'riggory',    label: 'User Riggory', note: 'Choose the outcome of each episode if you want to' },
-      { id: 'talentshow', label: 'Talent Show',  note: 'Needs 10+ queens' }
+      { id: 'talentshow', label: 'Talent Show',  note: 'Needs 10+ queens', formats: ['regular'] }
     ]
   }
 

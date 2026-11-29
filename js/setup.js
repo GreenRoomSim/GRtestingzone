@@ -208,6 +208,29 @@ const Setup = (function () {
     }
   }
 
+  // Hide choices that don't belong to the current format (formats: [...] in options.js).
+  // A hidden choice that was picked is dropped: the group goes back to its default.
+  function applyAvailability() {
+    SETUP_OPTIONS.forEach(function (group) {
+      if (group.id === 'format') return;
+      const allowed = group.choices.filter(function (c) {
+        return !c.formats || c.formats.indexOf(state.format) !== -1;
+      });
+      group.choices.forEach(function (c) {
+        const input = container.querySelector('input[name="' + group.id + '"][value="' + c.id + '"]');
+        const opt = input && input.closest('.opt');
+        if (opt) opt.hidden = allowed.indexOf(c) === -1;
+      });
+      const allowedIds = allowed.map(function (c) { return c.id; });
+      if (group.type === 'multi') {
+        state[group.id] = state[group.id].filter(function (id) { return allowedIds.indexOf(id) !== -1; });
+      } else if (allowedIds.indexOf(state[group.id]) === -1) {
+        state[group.id] = allowedIds.indexOf(group.default) !== -1 ? group.default : allowedIds[0];
+      }
+    });
+    syncInputs();
+  }
+
   // Runs whenever any radio button or checkbox changes
   function onChange(event) {
     const input = event.target;
@@ -222,7 +245,7 @@ const Setup = (function () {
     } else {
       state[group.id] = input.value;
     }
-    if (group.id === 'format') applyForces();
+    if (group.id === 'format') { applyForces(); applyAvailability(); }
   }
 
   // A copy of the current settings (changing the copy changes nothing)
@@ -240,6 +263,7 @@ const Setup = (function () {
     });
     build();
     applyForces();
+    applyAvailability();
     container.addEventListener('change', onChange);
   }
 

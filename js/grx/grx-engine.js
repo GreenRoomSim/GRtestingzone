@@ -61,11 +61,15 @@ const GRX = (function () {
 
   function newSeason(queens, settings) {
     settings = settings || {};
-    // Lip Sync Legacy: Regular premiere, Top 3 finale, no extras (for now)
+    // Lip Sync Legacy: Regular or Non Elimination premiere, any finale, Riggory only
     const legacy = settings.format === 'lipsync-legacy';
-    if (legacy) settings = Object.assign({}, settings, { premiere: 'regular', finale: 'top3', extras: [] });
+    if (legacy) settings = Object.assign({}, settings, {
+      premiere: settings.premiere === 'nonelim' ? 'nonelim' : 'regular',
+      extras: (settings.extras || []).filter(function (id) { return id === 'riggory'; })
+    });
     const season = seasonState(queens, settings);
     season.legacy = legacy;
+    season.nonElim = legacy && settings.premiere === 'nonelim';   // episode 1: the elimination is blocked
     // A Talent Show premiere replaces the Premiere setting (no special premiere)
     season.premiere = season.talentMode === 'premiere'
       ? { id: 'regular', episodes: 0, tops: 0 }
@@ -129,7 +133,7 @@ const GRX = (function () {
   // How far through the regular season we are: 0 = first episode, 1 = last
   // episode before the finale.
   function seasonProgress(state) {
-    const total = state.premiere.episodes + Math.max(0, state.queens.length - state.finaleAt);
+    const total = state.premiere.episodes + (state.nonElim ? 1 : 0) + Math.max(0, state.queens.length - state.finaleAt);
     return total > 1 ? Math.min(1, state.episodes.length / (total - 1)) : 0;
   }
 
@@ -387,7 +391,8 @@ const GRX = (function () {
 
     const song = pickFresh(state, typeof LIPSYNC_SONGS !== 'undefined' ? LIPSYNC_SONGS : [], state.songHistory);
     return { kind: 'legacy', events: events, active: active, n: n, pair: pair,
-             winner: ls[0].q, loser: ls[1].q, highs: highs, low: low, safe: safe, bottoms: bottoms, chopped: chopped, song: song };
+             winner: ls[0].q, loser: ls[1].q, highs: highs, low: low, safe: safe, bottoms: bottoms, chopped: chopped, song: song,
+             blocked: !!state.nonElim && state.episode === 1 };   // Non Elimination Premiere: the chop is blocked
   }
 
 
@@ -542,9 +547,10 @@ const GRX = (function () {
         { type: 'lipsync', kind: 'top2', queens: ids(d.pair), winner: d.winner.id, loser: d.loser.id,
           stay: d.winner.id, forcedByCap: false,
           song: d.song ? { id: d.song.id, title: d.song.title, artist: d.song.artist } : null },
-        { type: 'chop', winner: d.winner.id, bottoms: ids(d.bottoms), chopped: d.chopped.id },
+        { type: 'chop', winner: d.winner.id, bottoms: ids(d.bottoms), chopped: d.blocked ? null : d.chopped.id, blocked: !!d.blocked }
+      ].concat(d.blocked ? [] : [
         { type: 'elimination', double: null, queen: d.chopped.id, queens: [d.chopped.id] }
-      ];
+      ]);
     }
     if (d.kind === 'premiere') {
       const others = d.tops.filter(function (q) { return q !== d.winner && q !== d.loser; });
@@ -582,7 +588,7 @@ const GRX = (function () {
       d.safe.forEach(function (q) { placement[q.id] = 'SAFE'; });
       d.highs.forEach(function (q) { placement[q.id] = 'HIGH'; });
       if (d.low) placement[d.low.id] = 'LOW';
-      d.bottoms.forEach(function (q) { placement[q.id] = d.bottoms.length === 3 ? 'BTM3' : 'BTM2'; });
+      d.bottoms.forEach(function (q) { placement[q.id] = (d.bottoms.length === 3 && !d.blocked) ? 'BTM3' : 'BTM2'; });
       placement[d.winner.id] = 'WIN';
       placement[d.loser.id] = 'TOP2';
       const events = d.events.concat(resultEvents(d));
@@ -591,11 +597,14 @@ const GRX = (function () {
       d.winner.wins++;
       state.lastWinner = d.winner.id;
       d.bottoms.forEach(function (q) { q.lipSyncs++; });      // a bottom appearance counts against her record
-      d.chopped.status = 'eliminated';
-      d.chopped.eliminatedEp = state.episode;
-      state.eliminated.push({ id: d.chopped.id, episode: state.episode });
+      if (!d.blocked) {
+        d.chopped.status = 'eliminated';
+        d.chopped.eliminatedEp = state.episode;
+        state.eliminated.push({ id: d.chopped.id, episode: state.episode });
+      }
 
-      const log = { episode: state.episode, queensLeft: d.n, double: null, legacy: true,
+      // Blocked elimination: both bottom queens are saved (shown as the pink double BTM2)
+      const log = { episode: state.episode, queensLeft: d.n, double: d.blocked ? 'shantay' : null, legacy: true, blocked: !!d.blocked,
                     appearing: idsL(d.active), events: events };
       state.episodes.push(log);
       state.episode++;

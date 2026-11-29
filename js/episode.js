@@ -311,6 +311,17 @@ const Episode = (function () {
                text: name(winner) + ', who do you want to give the chop?',
                chop: { winner: winner, bottoms: ch.bottoms } });
 
+    if (ch.blocked) {
+      // Non Elimination Premiere: the host stops the winner before she names anyone
+      out.push({ id: 'block', title: 'WAIT...',
+                 text: 'I have decided to block this elimination.',
+                 groups: [{ big: true, items: ch.bottoms.map(function (id) { return item(id, null, null, 'glow'); }) }] });
+      out.push({ id: 'no-elim', title: 'No one is going home tonight!!',
+                 groups: [{ big: true, items: ch.bottoms.map(function (id) { return item(id, 'SAVED', 'safe'); }) }] });
+      out.push({ id: 'track', title: 'Track record', track: true });
+      return out;
+    }
+
     out.push({ id: 'chop-reveal', title: 'The chop',
                chop: { winner: winner, bottoms: ch.bottoms, reveal: ch.chopped } });
 
