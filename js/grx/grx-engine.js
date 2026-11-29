@@ -391,7 +391,7 @@ const GRX = (function () {
 
     const song = pickFresh(state, typeof LIPSYNC_SONGS !== 'undefined' ? LIPSYNC_SONGS : [], state.songHistory);
     return { kind: 'legacy', events: events, active: active, n: n, pair: pair,
-             winner: ls[0].q, loser: ls[1].q, highs: highs, low: low, safe: safe, bottoms: bottoms, chopped: chopped, song: song,
+             ranked: ranked, winner: ls[0].q, loser: ls[1].q, highs: highs, low: low, safe: safe, bottoms: bottoms, chopped: chopped, song: song,
              blocked: !!state.nonElim && state.episode === 1 };   // Non Elimination Premiere: the chop is blocked
   }
 
@@ -594,6 +594,7 @@ const GRX = (function () {
       const events = d.events.concat(resultEvents(d));
 
       d.active.forEach(function (q) { q.placements.push(placement[q.id]); });
+      if (d.rigged) state.rigged = true;
       d.winner.wins++;
       state.lastWinner = d.winner.id;
       d.bottoms.forEach(function (q) { q.lipSyncs++; });      // a bottom appearance counts against her record
@@ -679,7 +680,14 @@ const GRX = (function () {
   function rigOptions(d) {
     if (!d) return null;
     if (d.kind === 'talent1' || d.kind === 'talent2') return null;     // Riggory for the talent show: not built yet
-    if (d.kind === 'legacy') return null;                              // Riggory for Lip Sync Legacy: not built yet
+    if (d.kind === 'legacy') {
+      const ids0 = function (list) { return list.map(function (q) { return q.id; }); };
+      return { legacy: true, blocked: !!d.blocked,
+               top2: ids0(d.pair.concat(d.highs)),         // pick 2 of these to lip sync (the rest are HIGH)
+               win: ids0(d.pair),                          // who wins the lip sync
+               pool: ids0(legacyPool(d)),                  // the queens the bottom is chosen from (3, or fewer = nothing to change)
+               chop: ids0(d.bottoms) };                    // the lipsticks
+    }
     const ids = function (list) { return list.map(function (q) { return q.id; }); };
     if (d.kind === 'premiere') return { top2: ids(d.tops), win: ids(d.pair) };
     return { win: ids(d.tops), low: d.low ? ids(d.bottoms) : [], out: ids(d.btm2),
@@ -713,9 +721,77 @@ const GRX = (function () {
     return r;
   }
 
+  // Lip Sync Legacy: the 3 queens the bottom can be built from (low + bottoms, or
+  // the bottoms plus the weakest safe queen when there is no LOW).
+  function legacyPool(d) {
+    const pool = (d.low ? [d.low] : []).concat(d.bottoms);
+    if (!d.low && d.bottoms.length === 2 && d.safe.length) pool.push(d.safe[d.safe.length - 1]);
+    return pool;
+  }
+
+  /* Lip Sync Legacy riggory. edits (all optional):
+       top2: [id, id]       the two lip sync queens (from top2 options)
+       win: id              winner of the lip sync (one of the pair)
+       bottomMode: 'low' | 'nolow' | 'btm3'   with  low: id
+            low   = id is the LOW (safe), the other two are BTM2
+            nolow = id is SAFE (no LOW), the other two are BTM2
+            btm3  = all three are BTM3, no LOW
+       chop: id             the queen the winner chops (one of the bottoms) */
+  function applyLegacyRig(d, edits) {
+    const rankOf = function (q) { return d.ranked.indexOf(q); };
+    const byRank = function (list) { return list.slice().sort(function (a, b) { return rankOf(a) - rankOf(b); }); };
+    const find = function (list, id, what) {
+      const q = list.find(function (x) { return x.id === id; });
+      if (!q) throw new Error('applyRig: "' + id + '" can\'t be chosen for ' + what + ' here.');
+      return q;
+    };
+    let pair = d.pair.slice(), highs = d.highs.slice(), low = d.low, bottoms = d.bottoms.slice(), safe = d.safe.slice();
+    let winner = d.winner, loser = d.loser, chopped = d.chopped;
+
+    if (edits.top2) {
+      const poolTop = d.pair.concat(d.highs);
+      if (edits.top2.length !== 2 || edits.top2[0] === edits.top2[1]) throw new Error('applyRig: pick two different queens.');
+      const chosen = edits.top2.map(function (id) { return find(poolTop, id, 'top 2'); });
+      pair = byRank(chosen);
+      highs = byRank(poolTop.filter(function (q) { return chosen.indexOf(q) === -1; }));
+    }
+    if (pair.indexOf(winner) === -1 || pair.indexOf(loser) === -1) {
+      winner = pair.indexOf(d.winner) !== -1 ? d.winner : (pair.indexOf(d.loser) !== -1 ? d.loser : pair[0]);
+      loser = pair.find(function (q) { return q !== winner; });
+    }
+    if (edits.win) {
+      winner = find(pair, edits.win, 'win');
+      loser = pair.find(function (q) { return q !== winner; });
+    }
+
+    if (edits.bottomMode) {
+      const pool = legacyPool(d);
+      if (pool.length !== 3) throw new Error('applyRig: the bottom can\'t be changed here.');
+      const rest = d.safe.filter(function (q) { return pool.indexOf(q) === -1; });
+      if (edits.bottomMode === 'btm3') {
+        bottoms = byRank(pool); low = null; safe = rest;
+      } else {
+        const picked = find(pool, edits.low, edits.bottomMode);
+        bottoms = byRank(pool.filter(function (q) { return q !== picked; }));
+        if (edits.bottomMode === 'low') { low = picked; safe = rest; }
+        else { low = null; safe = byRank(rest.concat(picked)); }
+      }
+    }
+    if (edits.chop) chopped = find(bottoms, edits.chop, 'the chop');
+    else if (bottoms.indexOf(chopped) === -1) chopped = bottoms[bottoms.length - 1];     // the weakest
+
+    const r = Object.assign({}, d, { pair: pair, highs: highs, low: low, bottoms: bottoms, safe: safe,
+                                      winner: winner, loser: loser, chopped: chopped });
+    const same = function (a, b) { return a.length === b.length && a.every(function (q, i) { return q === b[i]; }); };
+    r.rigged = !!d.rigged || !same(pair, d.pair) || winner !== d.winner || low !== d.low ||
+               !same(bottoms, d.bottoms) || chopped !== d.chopped;
+    return r;
+  }
+
   function applyRig(d, edits) {
     if (!d) throw new Error('applyRig: no draft.');
     edits = edits || {};
+    if (d.kind === 'legacy') return applyLegacyRig(d, edits);
     if (d.kind === 'premiere') return applyPremiereRig(d, edits);
     const r = Object.assign({}, d, { tops: d.tops.slice(), btm2: d.btm2.slice() });
     const pick = function (list, id, slot) {
