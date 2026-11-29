@@ -502,7 +502,7 @@ const Episode = (function () {
     if (reveal) {
       const stick = make('div', 'lipstick');
       stick.appendChild(make('span', 'lipstick-gold'));
-      stick.appendChild(make('span', 'lipstick-name', queenData(reveal).name));
+      stick.appendChild(lipstickLabel(queenData(reveal).name));
       slot.appendChild(stick);
     }
     box.appendChild(slot);
@@ -832,6 +832,16 @@ const Episode = (function () {
     return card;
   }
 
+  // The name written on a lipstick: very long names use just the first name, and
+  // anything still long is shrunk to fit (every lipstick is the same size).
+  function lipstickLabel(name) {
+    let text = name;
+    if (text.length > 12 && text.indexOf(' ') > 0) text = text.split(' ')[0];
+    const label = make('span', 'lipstick-name', text);
+    if (text.length > 9) label.style.setProperty('--fit', (9 / text.length).toFixed(2));
+    return label;
+  }
+
   // A pickable lipstick (the chop): same look as the lipstick on the chop screen
   function rigLipstick(id) {
     const queen = queenData(id);
@@ -841,7 +851,7 @@ const Episode = (function () {
     b.setAttribute('aria-label', queen.name);
     const stick = make('span', 'lipstick');
     stick.appendChild(make('span', 'lipstick-gold'));
-    stick.appendChild(make('span', 'lipstick-name', queen.name));
+    stick.appendChild(lipstickLabel(queen.name));
     b.appendChild(stick);
     return b;
   }
