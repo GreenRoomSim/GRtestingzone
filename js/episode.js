@@ -57,6 +57,23 @@ const Episode = (function () {
   function name(id) { return queenData(id).name; }
   function names(ids) { return ids.map(name).join(', '); }
   function item(id, tag, tone, fx) { return { id: id, tag: tag, tone: tone, fx: fx }; }
+  // Shuffle a list of queen ids for display (critiques, runway) so the order never
+  // gives away who won or who is in the bottom. The shuffle is remembered on the
+  // log, so going back to a screen shows the same order.
+  function mix(log, key, list) {
+    const sig = list.slice().sort().join('|');
+    const slot = '_mix_' + key;
+    if (!log[slot] || log[slot].sig !== sig) {
+      const copy = list.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = copy[i]; copy[i] = copy[j]; copy[j] = t;
+      }
+      log[slot] = { sig: sig, order: copy };
+    }
+    return log[slot].order;
+  }
+
   function plain(ids) { return ids.map(function (id) { return item(id); }); }
 
 
@@ -101,7 +118,7 @@ const Episode = (function () {
     // The tops (no bottoms in a premiere)
     out.push({ id: 'critiques', title: 'The critiques',
                text: 'The judges give their critiques.',
-               groups: [{ label: 'Tops', items: plain(ev.critiques.tops) }] });
+               groups: [{ label: 'Tops', items: plain(mix(log, 'tops', ev.critiques.tops)) }] });
 
     // The other tops are safe; the top 2 are named
     const topGroups = [];
@@ -240,7 +257,7 @@ const Episode = (function () {
   // of the bottom queens (nobody else lip syncs).
   function buildLegacyScenes(log, ev) {
     const out = [];
-    const everyone = ev.safe.queens.concat(ev.critiques.tops, ev.critiques.bottoms);
+    const everyone = mix(log, 'runway', ev.safe.queens.concat(ev.critiques.tops, ev.critiques.bottoms));
     const r = ev.results, ch = ev.chop;
     const winner = ev.lipsync.winner, loser = ev.lipsync.loser;
 
@@ -270,8 +287,8 @@ const Episode = (function () {
 
     out.push({ id: 'critiques', title: 'The critiques',
                text: 'The judges give their critiques.',
-               groups: [{ label: 'Tops', items: plain(ev.critiques.tops) },
-                        { label: 'Bottoms', items: plain(ev.critiques.bottoms) }] });
+               groups: [{ label: 'Tops', items: plain(mix(log, 'tops', ev.critiques.tops)) },
+                        { label: 'Bottoms', items: plain(mix(log, 'bottoms', ev.critiques.bottoms)) }] });
 
     const legacyTop = [];
     if (r.high.length) {
@@ -341,7 +358,7 @@ const Episode = (function () {
     const out = [];
 
     // Everyone still in the competition this week
-    const everyone = ev.safe.queens.concat(ev.critiques.tops, ev.critiques.bottoms);
+    const everyone = mix(log, 'runway', ev.safe.queens.concat(ev.critiques.tops, ev.critiques.bottoms));
 
     if (ev.entrance) {
       out.push({ id: 'entrance', title: 'Welcome to the Werk Room',
@@ -369,8 +386,8 @@ const Episode = (function () {
 
     out.push({ id: 'critiques', title: 'The critiques',
                text: 'The judges give their critiques.',
-               groups: [{ label: 'Tops', items: plain(ev.critiques.tops) },
-                        { label: 'Bottoms', items: plain(ev.critiques.bottoms) }] });
+               groups: [{ label: 'Tops', items: plain(mix(log, 'tops', ev.critiques.tops)) },
+                        { label: 'Bottoms', items: plain(mix(log, 'bottoms', ev.critiques.bottoms)) }] });
 
     // Top results: winner on top, highs underneath
     const r = ev.results;
