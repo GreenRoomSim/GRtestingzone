@@ -158,6 +158,7 @@ const GRX_CONFIG = {
      Forced for now: Regular premiere, Top 3 finale, no extras. */
   legacy: {
     minCast: 10,     // Lip Sync Legacy needs at least this many queens (checked on the setup screen)
+    maxHighs: 1,            // HARD CAP: HIGH queens per week (top 2 + this = 3 up top)
     maxInTopAndBottom: 6,   // HARD CAP: top 2 + HIGHs + LOW + bottom never go above this (3 up top, 3 at the bottom)
     /* high: how many HIGH queens at most (1 = a HIGH most weeks, if there is room).
        lowChance: chance of one LOW queen (safe, not up for the chop). A LOW only
