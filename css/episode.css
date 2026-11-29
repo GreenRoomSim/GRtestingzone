@@ -391,7 +391,7 @@
 /* Riggory: pickable lipsticks (the chop) */
 .rig-grid[data-kind="chop"] { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .rig-lipstick {
-  background: none; border: 0; padding: 6px; border-radius: 999px; cursor: pointer;
+  background: none; border: 0; padding: 6px; border-radius: 6px; cursor: pointer;
   transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 .rig-lipstick .lipstick { transform: none; opacity: 1; animation: none; margin-top: 0; }
