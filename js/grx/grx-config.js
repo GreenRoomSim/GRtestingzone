@@ -165,8 +165,8 @@ const GRX_CONFIG = {
        happens with a BTM2: in a BTM3 every queen in the bottom is up for the chop.
        BTM3s are rare early, more common mid season, and certain near the end. */
     shapes: [
-      { minQueens: 10, bottom: 2,                      high: 1, lowChance: 0.8 },   // early: always a BTM2
-      { minQueens: 8,  bottom: 2, bottom3Chance: 0.2,  high: 1, lowChance: 0.7 },   // middle: the odd BTM3
+      { minQueens: 10, bottom: 2,                      high: 1, lowChance: 1 },   // early: always a BTM2
+      { minQueens: 8,  bottom: 2, bottom3Chance: 0.2,  high: 1, lowChance: 1 },   // middle: the odd BTM3
       { minQueens: 7,  bottom: 2, bottom3Chance: 0.5,  high: 1, lowChance: 0.6 },
       { minQueens: 5,  bottom: 3, high: 1 },                                          // end: always a BTM3
       { minQueens: 4,  bottom: 2 }

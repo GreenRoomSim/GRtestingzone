@@ -313,11 +313,10 @@ const Episode = (function () {
 
     if (ch.blocked) {
       // Non Elimination Premiere: the host stops the winner before she names anyone
+      // One screen: WAIT..., then after a pause the line and the pink BTM2 tags appear
       out.push({ id: 'block', title: 'WAIT...',
-                 text: 'I have decided to block this elimination.',
-                 groups: [{ big: true, items: ch.bottoms.map(function (id) { return item(id, null, null, 'glow'); }) }] });
-      out.push({ id: 'no-elim', title: 'No one is going home tonight!!',
-                 groups: [{ big: true, items: ch.bottoms.map(function (id) { return item(id, 'SAVED', 'safe'); }) }] });
+                 pause: 'No one is going home tonight!!',
+                 groups: [{ big: true, items: ch.bottoms.map(function (id) { return item(id, 'BTM2', 'dbtm', 'glow'); }) }] });
       out.push({ id: 'track', title: 'Track record', track: true });
       return out;
     }
@@ -509,6 +508,7 @@ const Episode = (function () {
     if (scene.title)  stageBox.appendChild(make('h3', 'scene-title', scene.title));
     if (scene.big)    stageBox.appendChild(make('p', 'scene-big', scene.big));
     if (scene.text)   stageBox.appendChild(make('p', 'scene-text', scene.text));
+    if (scene.pause)  stageBox.appendChild(make('p', 'scene-big pause-in', scene.pause));   // appears after a short pause
 
     if (scene.chop) drawChop(scene.chop);
 
