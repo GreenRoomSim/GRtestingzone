@@ -525,7 +525,6 @@ const Episode = (function () {
     if (scene.title)  stageBox.appendChild(make('h3', 'scene-title', scene.title));
     if (scene.big)    stageBox.appendChild(make('p', 'scene-big', scene.big));
     if (scene.text)   stageBox.appendChild(make('p', 'scene-text', scene.text));
-    if (scene.pause)  stageBox.appendChild(make('p', 'scene-big pause-in', scene.pause));   // appears after a short pause
 
     if (scene.chop) drawChop(scene.chop);
 
@@ -588,6 +587,9 @@ const Episode = (function () {
     }
 
     // Track record table (built from the season so far)
+    // Appears after a short pause, underneath the cards
+    if (scene.pause) stageBox.appendChild(make('p', 'scene-text pause-in', scene.pause));
+
     if (scene.track) stageBox.appendChild(TrackRecord.build(season, queenData));
 
     // Confetti for the winner reveal

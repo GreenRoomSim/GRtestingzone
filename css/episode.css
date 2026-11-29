@@ -357,7 +357,14 @@
 
 
 /* ---------- Non Elimination Premiere: WAIT... then a pause ---------- */
-.pause-in { opacity: 0; }
+.pause-in {
+  opacity: 0;
+  margin: clamp(14px, 3vh, 28px) 0 0;
+  font-family: var(--font-logo);
+  font-weight: 800;
+  font-size: clamp(1.3rem, 3vw, 2.1rem);     /* make smaller or bigger here */
+  color: var(--ink-deep);
+}
 .is-new .pause-in { animation: pause-in 0.6s ease 2s both; }
 
 /* The pink BTM2 tags (double save) appear with the line */
