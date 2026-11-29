@@ -910,12 +910,13 @@ const Episode = (function () {
       : premiere
       ? { top2: draft.pair.map(function (q) { return q.id; }), lswin: draft.winner.id }
       : { win: draft.tops[0].id, low: draft.low ? draft.low.id : null, stay: draft.stay.id, double: draft.double || null };
+    const init = { lowMode: pick.lowMode, low: pick.low };
     let step = 0;
     let moreOpen = !!pick.double;         // the More options menu starts open if a double is already set
 
     function lowText() {
-      if (pick.lowMode === 'btm3') return 'All three queens are up for the chop (BTM3). There is no LOW.';
-      if (pick.lowMode === 'nolow') return 'No LOW this week. Pick the queen who is safe. The other two are up for the chop.';
+      if (pick.lowMode === 'btm3') return 'No LOW: all three queens are up for the chop (BTM3).';
+      if (pick.lowMode === 'nolow') return 'No LOW this week. Pick a queen to make her the LOW, or leave it as it is.';
       return 'Pick the queen who is safe from the bottom (LOW). The other two are up for the chop.';
     }
 
@@ -943,7 +944,10 @@ const Episode = (function () {
     function lockIn() {
       const edits = {};
       if (steps.indexOf('win') !== -1) edits.win = pick.win;
-      if (steps.indexOf('low') !== -1) { edits.low = pick.low; if (legacy) edits.bottomMode = pick.lowMode; }
+      if (steps.indexOf('low') !== -1) {
+        if (!legacy) edits.low = pick.low;
+        else if (pick.lowMode !== init.lowMode || pick.low !== init.low) { edits.low = pick.low; edits.bottomMode = pick.lowMode; }
+      }
       if (steps.indexOf('chop') !== -1) edits.chop = pick.chop;
       if (steps.indexOf('stay') !== -1) {
         edits.double = pick.double;                 // null = a normal lip sync
@@ -983,7 +987,7 @@ const Episode = (function () {
       function paint() {
         Array.from(rigGrid.children).forEach(function (child, i) {
           const id = TEXT[kind][2][i];
-          const on = (legacy && kind === 'low' && pick.lowMode === 'btm3') ? true
+          const on = (legacy && kind === 'low') ? (pick.lowMode === 'low' && pick.low === id)
                    : multi ? pick.top2.indexOf(id) !== -1
                    : (kind === 'stay' && pick.double) ? false : pick[kind] === id;
           child.classList.toggle('is-selected', on);
@@ -993,21 +997,8 @@ const Episode = (function () {
       // "More options" (regular lip syncs only): opens Save Both / Eliminate Both
       function drawDoubles() {
         rigExtra.textContent = '';
-        if (legacy && kind === 'low') {                 // Low queen / No low queen / Bottom 3
-          const modes = make('div', 'rig-more-panel');
-          [['low', 'Low queen'], ['nolow', 'No low queen'], ['btm3', 'Bottom 3']].forEach(function (entry) {
-            const b = make('button', 'rig-opt rig-opt--' + entry[0], entry[1]);
-            b.type = 'button';
-            b.setAttribute('aria-pressed', String(pick.lowMode === entry[0]));
-            b.addEventListener('click', function () {
-              pick.lowMode = entry[0];
-              rigText.textContent = lowText();
-              paint();
-              drawDoubles();
-            });
-            modes.appendChild(b);
-          });
-          rigExtra.appendChild(modes);
+        if (legacy && kind === 'low') {
+          rigExtra.appendChild(make('p', 'modal-text rig-note', 'Deselecting the current low queen will create a BTM3.'));
           return;
         }
         if (kind !== 'stay') return;
@@ -1036,7 +1027,13 @@ const Episode = (function () {
       TEXT[kind][2].forEach(function (id) {
         const b = kind === 'chop' ? rigLipstick(id) : rigCard(id, false);
         b.addEventListener('click', function () {
-          if (legacy && kind === 'low' && pick.lowMode === 'btm3') return;      // all three are in
+          if (legacy && kind === 'low') {                 // click a queen = LOW, click her again = BTM3
+            if (pick.lowMode === 'low' && pick.low === id) { pick.lowMode = 'btm3'; }
+            else { pick.lowMode = 'low'; pick.low = id; }
+            rigText.textContent = lowText();
+            paint();
+            return;
+          }
           if (multi) {
             const at = pick.top2.indexOf(id);
             if (at !== -1) pick.top2.splice(at, 1);            // click again = unpick
