@@ -379,3 +379,12 @@
 @media (prefers-reduced-motion: reduce) {
   .is-new .pause-in, .is-new .scene-tag.dbtm { animation: none; opacity: 1; }
 }
+/* Riggory: pickable lipsticks (the chop) */
+.rig-grid[data-kind="chop"] { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.rig-lipstick {
+  background: none; border: 0; padding: 6px; border-radius: 999px; cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.rig-lipstick .lipstick { transform: none; opacity: 1; animation: none; margin-top: 0; }
+.rig-lipstick:hover, .rig-lipstick:focus-visible { transform: translateY(-2px) scale(1.04); outline: none; }
+.rig-lipstick.is-selected { box-shadow: 0 0 0 4px var(--accent-soft), 0 0 0 7px var(--accent); }
