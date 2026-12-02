@@ -428,7 +428,15 @@ const Episode = (function () {
 
   /* ---------- Girl Groups ---------- */
   const TEAMS = [ { name: 'Gold', color: '#e6b800' }, { name: 'Violet', color: '#8a5be0' } ];
-  function teamName(i) { return TEAMS[i].name + ' Team'; }
+  let ggNames = null;                       // the two team names for this episode
+  function teamName(i) { return ggNames && ggNames[i] ? ggNames[i] : TEAMS[i].name + ' Team'; }
+  function pickTeamNames() {
+    const lib = (typeof GROUP_NAMES !== 'undefined' ? GROUP_NAMES : []).slice();
+    if (lib.length < 2) return null;
+    const a = lib.splice(Math.floor(Math.random() * lib.length), 1)[0];
+    const b = lib[Math.floor(Math.random() * lib.length)];
+    return [a, b];
+  }
 
   function buildGroupScenes(log, ev) {
     const out = [];
@@ -446,6 +454,7 @@ const Episode = (function () {
                groupPick: { queens: everyone, caps: [Math.ceil(everyone.length / 2), Math.floor(everyone.length / 2)] } });
     if (!gg) return out;                      // groups not chosen yet: the rest is built after Continue
 
+    if (gg.names) ggNames = gg.names;
     const teamOf = {};
     gg.teams.forEach(function (g, t) { g.forEach(function (id) { teamOf[id] = t; }); });
 
@@ -518,7 +527,8 @@ const Episode = (function () {
 
   function drawGroupPick(gp) {
     const key = season.episode + ':' + gp.queens.join(',');
-    if (!gpState || gpState.key !== key) gpState = { key: key, caps: gp.caps, queens: gp.queens, teams: [[], []], active: 0 };
+    if (!gpState || gpState.key !== key) gpState = { key: key, names: pickTeamNames(), caps: gp.caps, queens: gp.queens, teams: [[], []], active: 0 };
+    ggNames = gpState.names;
     const box = make('div', 'gp');
     stageBox.appendChild(box);
     renderGroupPick(box);
@@ -1402,7 +1412,7 @@ const Episode = (function () {
   function next() {
     // Girl Groups: the groups are locked in when Continue is pressed on the selection screen
     if (shownId === 'gg-pick' && draft && !draft.resolved && gpComplete()) {
-      draft = GRX.applyGroups(season, draft, gpState.teams, null);     // judging mode random unless chosen later
+      draft = GRX.applyGroups(season, draft, gpState.teams, null, gpState.names);     // judging mode random unless chosen later
       rebuildKeepingPlace();
     }
     if (sceneIndex >= scenes.length) {

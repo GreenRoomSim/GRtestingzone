@@ -119,7 +119,7 @@ const GRX_CONFIG = {
   girlGroupsEpisode: { minCast: 8, maxCast: 12 },
 
   /* Challenges that can open the season (episode 1, premiere or not). */
-  openers: ['design', 'girl-groups'],
+  openers: ['design'],
 
   /* TALENT SHOW: a special two-part challenge (never picked normally).
      Only when the season STARTED with minCast+ queens. Part 1 begins at the

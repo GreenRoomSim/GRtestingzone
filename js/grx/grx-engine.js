@@ -440,7 +440,7 @@ const GRX = (function () {
 
     // Challenge + runway
     const GG = C.girlGroupsEpisode || { minCast: 8, maxCast: 12 };
-    const ggOK = !isPremiere && !ts && !state.legacy && n >= GG.minCast && n <= GG.maxCast;
+    const ggOK = state.episode > 1 && !isPremiere && !ts && !state.legacy && n >= GG.minCast && n <= GG.maxCast;
     const challenge = ts ? C.challenges.find(function (c) { return c.special === 'talentShow'; }) : pickChallenge(state, ggOK);
     state.challengeHistory.push(challenge.id);
     const chal = {}, runway = {}, total = {};
@@ -536,7 +536,7 @@ const GRX = (function () {
     const ids = function (list) { return list.map(function (q) { return q.id; }); };
     if (d.kind === 'groups') {
       if (!d.resolved) return [];
-      const head = { type: 'girl-groups', mode: d.mode, teams: d.groupIds.map(function (g) { return g.slice(); }),
+      const head = { type: 'girl-groups', mode: d.mode, names: d.groupNames, teams: d.groupIds.map(function (g) { return g.slice(); }),
                      winTeam: d.mode === 'teams' ? d.winIdx : null };
       if (d.mode === 'individual') return [head].concat(resultEvents(Object.assign({}, d, { kind: 'regular' })));
       const sg = d.song ? { id: d.song.id, title: d.song.title, artist: d.song.artist } : null;
@@ -627,7 +627,7 @@ const GRX = (function () {
         state.eliminated.push({ id: q.id, episode: state.episode });
       });
       const log = { episode: state.episode, queensLeft: d.n, double: d.double || null, appearing: idsG(d.active),
-                    girlGroups: { mode: 'teams', teams: d.groupIds, winTeam: d.winIdx }, events: events };
+                    girlGroups: { mode: 'teams', teams: d.groupIds, names: d.groupNames, winTeam: d.winIdx }, events: events };
       state.episodes.push(log);
       state.episode++;
       if (activeQueens(state).length <= state.finaleAt) state.done = true;
@@ -709,7 +709,7 @@ const GRX = (function () {
 
     const log = { episode: state.episode, queensLeft: d.n, double: d.double || null,
                   appearing: ids(d.active), events: events };
-    if (d.kind === 'groups') log.girlGroups = { mode: 'individual', teams: d.groupIds, winTeam: null };
+    if (d.kind === 'groups') log.girlGroups = { mode: 'individual', teams: d.groupIds, names: d.groupNames, winTeam: null };
     state.episodes.push(log);
     state.episode++;
     if (activeQueens(state).length <= state.finaleAt) state.done = true;   // finale: see runFinale
@@ -895,13 +895,13 @@ const GRX = (function () {
      Teams: each team scores the AVERAGE of its members' episode scores. The higher
      team wins: its best queen is WIN, the rest HIGH. On the losing team the two
      weakest are BTM2 and everyone else is LOW. */
-  function applyGroups(state, d, groupIds, mode) {
+  function applyGroups(state, d, groupIds, mode, names) {
     if (d.resolved && d.song) {            // re-applying: give the old song back
       const i = state.songHistory.lastIndexOf(d.song.id);
       if (i !== -1) state.songHistory.splice(i, 1);
     }
     const m = mode || d.mode || (state.rng() < 0.5 ? 'teams' : 'individual');
-    const base = Object.assign({}, d, { groupIds: groupIds.map(function (g) { return g.slice(); }), mode: m, resolved: true });
+    const base = Object.assign({}, d, { groupIds: groupIds.map(function (g) { return g.slice(); }), mode: m, resolved: true, groupNames: names || d.groupNames || null });
     if (m === 'individual') {
       const reg = prepareRegular(state, d.active, d.ranked, d.n, d.shape, d.events);
       return Object.assign(base, reg, { kind: 'groups', mode: 'individual' });
