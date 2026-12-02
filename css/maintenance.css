@@ -1,0 +1,183 @@
+/* ==========================================================================
+   GreenRoom Simulator - css/maintenance.css
+   The maintenance screen (built by js/maintenance.js). Load after base.css.
+   ========================================================================== */
+
+/* While maintenance is on, the whole app stays hidden and can't be used */
+.maint-on .screen,
+.maint-on .version { visibility: hidden; }
+.maint-on body { overflow: hidden; }
+
+.maint {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: clamp(24px, 6vh, 64px) 20px max(20px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  text-align: center;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 50% 34%, var(--bg-glow) 0%, var(--bg) 62%);
+  animation: maint-in 0.4s ease both;
+}
+
+/* soft stage glow behind the logo, like the home screen */
+.maint::before {
+  content: "";
+  position: fixed;
+  left: 50%; top: 30%;
+  width: min(120vw, 1100px);
+  aspect-ratio: 1.4;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 30% 34% at 50% 46%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 60% 62% at 50% 50%, rgba(140, 230, 185, 0.4) 0%, rgba(140, 230, 185, 0) 100%);
+  animation: maint-breathe 9s ease-in-out infinite alternate;
+}
+
+@keyframes maint-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes maint-breathe {
+  from { opacity: 0.75; transform: translate(-50%, -50%) scale(1); }
+  to   { opacity: 1;    transform: translate(-50%, -50%) scale(1.05); }
+}
+
+.maint-main {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2.6vh, 26px);
+  width: 100%;
+  max-width: 900px;
+}
+
+/* Logo */
+.maint-brand { user-select: none; }
+.maint-wordmark {
+  margin: 0;
+  font-family: var(--font-logo);
+  font-weight: 800;
+  font-size: clamp(2.8rem, 10vw, 8rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  text-shadow: 0 0.03em 0 rgba(27, 77, 59, 0.14), 0 0.12em 0.22em rgba(18, 58, 43, 0.22);
+}
+.maint-dot {
+  display: inline-block;
+  width: 0.17em; height: 0.17em;
+  margin-left: 0.05em;
+  border-radius: 50%;
+  background: #e0a526;                       /* amber: the site is paused */
+  animation: maint-pulse 2.2s ease-out infinite;
+}
+@keyframes maint-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(224, 165, 38, 0.55); }
+  70%  { box-shadow: 0 0 0 0.2em rgba(224, 165, 38, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(224, 165, 38, 0); }
+}
+.maint-tag {
+  margin: 12px 0 0;
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  padding-left: 0.32em;
+  font-weight: 700;
+  font-size: clamp(0.8rem, 1.6vw, 1.2rem);
+  letter-spacing: 0.32em;
+}
+.maint-tag::before, .maint-tag::after {
+  content: ""; width: clamp(24px, 5vw, 70px); height: 3px; border-radius: 2px; background: var(--accent);
+}
+
+.maint-title {
+  margin: clamp(8px, 2vh, 20px) 0 0;
+  font-family: var(--font-logo);
+  font-weight: 800;
+  font-size: clamp(1.6rem, 4.6vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.maint-message {
+  margin: 0;
+  max-width: 34em;
+  font-weight: 700;
+  font-size: clamp(1rem, 1.9vw, 1.25rem);
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+/* Slow sweeping bar: "work in progress" */
+.maint-bar {
+  position: relative;
+  width: min(60%, 300px);
+  height: 8px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(40, 106, 82, 0.15);
+}
+.maint-bar::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 40%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-light), var(--accent));
+  animation: maint-sweep 1.8s ease-in-out infinite alternate;
+}
+@keyframes maint-sweep { from { transform: translateX(0); } to { transform: translateX(150%); } }
+
+/* The report card at the bottom */
+.maint-report {
+  position: relative;
+  width: min(100%, 640px);
+  padding: 18px 22px 20px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.6);
+  border: 2px solid rgba(40, 106, 82, 0.18);
+  border-radius: 22px;
+  box-shadow: 0 8px 22px rgba(18, 58, 43, 0.14);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.maint-report-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid rgba(40, 106, 82, 0.15);
+}
+.maint-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px;
+  font-weight: 800; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: #6b4a00;
+  background: rgba(224, 165, 38, 0.22);
+  border-radius: 999px;
+}
+.maint-badge-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: #e0a526;
+  animation: maint-pulse 2.2s ease-out infinite;
+}
+.maint-updated { font-size: 0.8rem; font-weight: 700; opacity: 0.65; }
+
+.maint-list { margin: 0; padding-top: 12px; display: grid; gap: 12px; }
+.maint-row { display: grid; grid-template-columns: 8.5em 1fr; gap: 4px 14px; align-items: baseline; }
+.maint-label {
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.6;
+}
+.maint-value { margin: 0; font-weight: 700; line-height: 1.45; color: var(--ink-deep); }
+
+@media (max-width: 520px) {
+  .maint-row { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maint, .maint::before, .maint-dot, .maint-badge-dot, .maint-bar::after { animation: none; }
+}

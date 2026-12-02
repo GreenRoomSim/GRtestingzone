@@ -65,5 +65,6 @@ const LIPSYNC_SONGS = [
   { id: 'alejandro', title: 'Alejandro', artist: 'Lady Gaga' },
   { id: 'groove-is-in-the-heart', title: 'Groove Is in the Heart', artist: 'Deee-Lite' },
   { id: 'physical-dua', title: 'Physical', artist: 'Dua Lipa' },
-  { id: 'call-me', title: 'Call Me', artist: 'Blondie' }
+  { id: 'call-me', title: 'Call Me', artist: 'Blondie' },
+  { id: 'dangerous-woman', title: 'Dangerous Woman', artist: 'Ariana Grande' }
 ];
