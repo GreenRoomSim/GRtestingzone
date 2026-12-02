@@ -10,7 +10,7 @@
 'use strict';
 
 const MAINTENANCE = {
-  enabled: true,                                   // <-- true = site is down, false = site is open
+  enabled: false,                                   // <-- true = site is down, false = site is open
 
   title: 'Down for maintenance',
   message: 'GreenRoom is getting a little touch-up. We\u2019ll be back before the next runway.',
