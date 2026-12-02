@@ -8,7 +8,7 @@
   <!-- Fonts: Outfit (logo/titles) and Manrope (buttons/text). Falls back to system fonts if offline. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Outfit:wght@800&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Outfit:wght@700;800;900&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
 
   <!-- Styles (each file covers one area, see the notes at the top of each) -->
   <link rel="stylesheet" href="css/base.css">     <!-- colours, buttons, screen switching -->
@@ -19,6 +19,11 @@
   <link rel="stylesheet" href="css/episode.css">  <!-- basic episode screen (GRX test UI) -->
   <link rel="stylesheet" href="css/track-record.css"> <!-- track record table -->
   <link rel="stylesheet" href="css/riggory.css">  <!-- riggory popup + button -->
+  <link rel="stylesheet" href="css/girl-groups.css"> <!-- girl groups episode -->
+  <link rel="stylesheet" href="css/early-access.css"> <!-- early access lock screen -->
+
+  <!-- Early access gate. NOT deferred: it must run straight away so the home screen never flashes. -->
+  <script src="js/early-access.js"></script>
 </head>
 <body>
 
@@ -181,11 +186,11 @@
     <div class="info-card">
       <article class="release">
         <header class="release-head">
-          <h3 class="release-version">v0.1.0 Release</h3>
-          <span class="release-date">Dec 2nd 2026</span>
+          <h3 class="release-version">v0.1.0 Pre-release</h3>
+          <span class="release-date">Nov 29th 2026</span>
         </header>
         <ul class="release-list">
-          <li>First public release of GreenRoom Simulator.</li>
+          <li>First release of GreenRoom Simulator.</li>
         </ul>
       </article>
     </div>

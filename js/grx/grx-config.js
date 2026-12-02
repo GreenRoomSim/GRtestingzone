@@ -102,7 +102,7 @@ const GRX_CONFIG = {
       weights: { performance: 0.7, acting: 0.3 } },
     { id: 'snatch-game', once: true, name: 'Snatch Game', category: 'acting', stages: ['middle'],
       weights: { comedy: 1 } },
-    { id: 'girl-groups', once: true, name: 'Girl Groups', category: 'performance', stages: ['start', 'middle'],
+    { id: 'girl-groups', once: true, groups: true, name: 'Girl Groups', category: 'performance', stages: ['start', 'middle'],
       weights: { performance: 0.5, lipSync: 0.5 } },
     { id: 'advert',      name: 'Advert',      category: 'acting', firstEpisode: 'never',
       weights: { acting: 0.5, comedy: 0.5 } },
@@ -111,6 +111,12 @@ const GRX_CONFIG = {
     { id: 'makeover', once: true,    name: 'Makeover',    category: 'design', stages: ['end'],
       weights: { design: 0.7, performance: 0.3 } }
   ],
+
+  /* GIRL GROUPS EPISODE: a special episode (see GRX.applyGroups). The user picks
+     two groups; it is judged in TEAMS or INDIVIDUALLY (user's choice, else random).
+     Only in regular episodes (never premieres, Lip Sync Legacy or Talent Show),
+     and only while the cast is between minCast and maxCast queens. */
+  girlGroupsEpisode: { minCast: 8, maxCast: 12 },
 
   /* Challenges that can open the season (episode 1, premiere or not). */
   openers: ['design', 'girl-groups'],

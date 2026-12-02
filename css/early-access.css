@@ -1,0 +1,261 @@
+/* ==========================================================================
+   GreenRoom Simulator - css/early-access.css
+   The early access lock screen (built by js/early-access.js).
+   ========================================================================== */
+
+/* While locked, the app underneath stays hidden */
+.ea-locked .screen,
+.ea-locked .version { visibility: hidden; }
+.ea-locked body { overflow: hidden; }
+
+.ea {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  --ea-top: clamp(32px, 12vh, 110px);       /* the lock sits at a fixed height, so the welcome text lines up under it */
+  align-items: center;
+  justify-content: flex-start;
+  gap: 18px;
+  padding: var(--ea-top) 24px 24px;
+  overflow-y: auto;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 38%, var(--bg-glow) 0%, var(--bg) 60%);
+  transition: opacity 0.9s ease;
+}
+.ea.is-leaving { opacity: 0; pointer-events: none; }
+
+/* ---------- Lock on a green circle, ring around it ---------- */
+.ea-stage {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  margin-bottom: 6px;
+}
+
+.ea-disc {
+  position: absolute;
+  inset: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--pale);
+  background: linear-gradient(180deg, var(--ink-light) 0%, var(--ink) 60%);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.28),
+    0 8px 0 var(--ink-edge),
+    0 18px 30px rgba(18, 58, 43, 0.3);
+  transition: box-shadow 0.5s ease, background 0.5s ease, color 0.5s ease;
+}
+
+.ea-lock { width: 52%; height: 52%; overflow: visible; }
+.ea-keyhole { fill: var(--ink); }
+.ea-shackle {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;              /* hinge on the right leg */
+  transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.ea-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ea-ring circle { fill: none; stroke-linecap: round; }
+.ea-ring-track { stroke: var(--accent-soft); stroke-width: 3; opacity: 0.5; }
+.ea-ring-glow {
+  stroke: var(--accent);
+  stroke-width: 6;
+  filter: drop-shadow(0 0 6px var(--accent)) drop-shadow(0 0 14px var(--accent));
+}
+
+/* The ring closes */
+.ea.is-unlocking .ea-ring-glow { animation: ea-close 1.8s cubic-bezier(0.55, 0.05, 0.3, 1) forwards; }
+@keyframes ea-close { to { stroke-dashoffset: 0; } }
+
+/* Then the lock opens, and the circle lights up */
+.ea.is-open .ea-shackle { transform: translateY(-3.2px) rotate(32deg); }
+.ea.is-open .ea-disc {
+  color: var(--ink-deep);
+  background: linear-gradient(180deg, var(--accent-light) 0%, var(--accent) 60%);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.4),
+    0 8px 0 var(--accent-edge),
+    0 0 40px 6px var(--accent-soft);
+}
+.ea.is-open .ea-keyhole { fill: var(--accent-edge); }
+
+/* ---------- Text, button, code box ---------- */
+.ea-title {
+  margin: 0;
+  font-family: var(--font-logo);
+  font-weight: 800;
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.ea-sub {
+  margin: 0;
+  max-width: 34ch;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+  opacity: 0.85;
+}
+
+.ea .ea-btn {
+  width: min(100%, 320px);
+  margin-top: 10px;
+  padding: 16px 24px;
+  font-size: 1.1rem;
+  border-radius: 16px;
+  --lift: 6px;
+}
+
+.ea-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 320px);
+}
+.ea-input {
+  width: 100%;
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  padding: 16px 18px;
+  color: var(--ink-deep);
+  background: rgba(255, 255, 255, 0.7);
+  border: 3px solid rgba(40, 106, 82, 0.35);
+  border-radius: 16px;
+  box-shadow: inset 0 3px 6px rgba(18, 58, 43, 0.12);
+  outline: none;
+}
+.ea-input::placeholder { color: rgba(40, 106, 82, 0.55); text-transform: none; letter-spacing: 0.02em; }
+.ea-input:focus { border-color: var(--accent); box-shadow: inset 0 3px 6px rgba(18, 58, 43, 0.12), 0 0 0 4px var(--accent-soft); }
+.ea-message { min-height: 1.3em; margin: 0; font-weight: 700; color: #b3261e; }
+.ea-form.is-shaking { animation: ea-shake 0.4s ease; }
+@keyframes ea-shake {
+  20% { transform: translateX(-8px); } 40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); } 80% { transform: translateX(3px); }
+}
+
+/* Once unlocking starts, the form and button give way to the welcome text */
+.ea.is-unlocking .ea-form,
+.ea.is-unlocking .ea-sub,
+.ea.is-unlocking .ea-title {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.ea-welcome {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--ea-top) + 240px + 34px);
+  width: min(92vw, 700px);
+  margin: 0;
+  transform: translate(-50%, 10px);
+  font-family: var(--font-logo);
+  font-weight: 800;
+  font-size: clamp(1.4rem, 4vw, 2.4rem);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.ea.is-welcome .ea-welcome { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ea, .ea-welcome, .ea-shackle, .ea-disc { transition-duration: 0.01s; }
+  .ea.is-unlocking .ea-ring-glow { animation-duration: 0.01s; }
+  .ea-form.is-shaking { animation: none; }
+}
+
+
+/* ==========================================================================
+   Coming soon page (shown first) + the small links at the bottom
+   ========================================================================== */
+.ea-landing {
+  position: fixed;
+  inset: 0;
+  z-index: 210;                               /* in front of the lock page */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #E5F1E9;
+  font-family: 'Outfit', sans-serif;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+.ea-landing.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.ea-announcement {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(12px, 2.3vw, 46px);
+  padding: 24px;
+  width: 100%;
+}
+.ea-wordmark {
+  margin: 0;
+  color: #286952;
+  font-size: clamp(48px, 9vw, 180px);
+  font-weight: 900;
+  letter-spacing: -0.065em;
+  line-height: 0.95;
+  white-space: nowrap;
+}
+.ea-wordmark span {
+  color: #2CBF79;
+  font-size: 0.78em;
+  display: inline-block;
+  animation: ea-online-pulse 2s ease-in-out infinite;
+}
+@keyframes ea-online-pulse {
+  0%, 100% { text-shadow: 0 0 3px rgba(44, 191, 121, 0.2), 0 0 8px rgba(44, 191, 121, 0.15); }
+  50%      { text-shadow: 0 0 8px rgba(44, 191, 121, 0.65), 0 0 20px rgba(44, 191, 121, 0.4), 0 0 32px rgba(44, 191, 121, 0.2); }
+}
+.ea-launch {
+  margin: 0;
+  color: #2CBF79;
+  font-size: clamp(17px, 3.9vw, 78px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .ea-wordmark { font-size: 11vw; }
+  .ea-launch   { font-size: 4.5vw; }
+}
+
+/* Small text links at the very bottom ("I have early access" / "Back") */
+.ea-corner {
+  position: absolute;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  font: inherit;
+  font-family: var(--font-body, 'Outfit', sans-serif);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  color: #286952;
+  opacity: 0.6;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.ea-corner:hover, .ea-corner:focus-visible { opacity: 1; outline: none; }
+.ea.is-unlocking .ea-back { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ea-wordmark span { animation: none; }
+  .ea-landing { transition-duration: 0.01s; }
+}

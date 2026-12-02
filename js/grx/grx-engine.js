@@ -148,12 +148,12 @@ const GRX = (function () {
     return lo > hi ? [0, 1] : [lo, hi];
   }
 
-  function pickChallenge(state) {
+  function pickChallenge(state, allowGroups) {
     const hist = state.challengeHistory;
     const first = state.episode === 1;
     const p = seasonProgress(state);
     // 'once' challenges (staples) that have already happened are out for good
-    const available = C.challenges.filter(function (c) { return !c.special && !(c.once && hist.indexOf(c.id) !== -1); });
+    const available = C.challenges.filter(function (c) { return !c.special && !(c.once && hist.indexOf(c.id) !== -1) && (!c.groups || allowGroups); });
     const byId = function (id) { return C.challenges.find(function (c) { return c.id === id; }); };
 
     // Episode 1: a 'first episode only' challenge (Talent Show) is picked
@@ -439,7 +439,9 @@ const GRX = (function () {
     }
 
     // Challenge + runway
-    const challenge = ts ? C.challenges.find(function (c) { return c.special === 'talentShow'; }) : pickChallenge(state);
+    const GG = C.girlGroupsEpisode || { minCast: 8, maxCast: 12 };
+    const ggOK = !isPremiere && !ts && !state.legacy && n >= GG.minCast && n <= GG.maxCast;
+    const challenge = ts ? C.challenges.find(function (c) { return c.special === 'talentShow'; }) : pickChallenge(state, ggOK);
     state.challengeHistory.push(challenge.id);
     const chal = {}, runway = {}, total = {};
     active.forEach(function (q) {
@@ -468,6 +470,16 @@ const GRX = (function () {
     // Lip Sync Legacy: top 2 lip sync, the winner chops a bottom queen
     if (state.legacy) return prepareLegacy(state, active, ranked, n, events);
 
+    // Girl Groups: the user picks the groups first (GRX.applyGroups finishes the draft)
+    if (challenge.groups) {
+      return { kind: 'groups', events: events, active: active, n: n, shape: shape, ranked: ranked, total: total,
+               resolved: false, mode: null, groupIds: null };
+    }
+
+    return prepareRegular(state, active, ranked, n, shape, events);
+  }
+
+  function prepareRegular(state, active, ranked, n, shape, events) {
     // Regular episode: decide the placements
     const tops = ranked.slice(0, shape.top);
     // Repeat winners: last week's winner is less likely to win again. She is
@@ -522,6 +534,20 @@ const GRX = (function () {
   // uses it to show a PREVIEW before the draft is committed (Riggory).
   function resultEvents(d) {
     const ids = function (list) { return list.map(function (q) { return q.id; }); };
+    if (d.kind === 'groups') {
+      if (!d.resolved) return [];
+      const head = { type: 'girl-groups', mode: d.mode, teams: d.groupIds.map(function (g) { return g.slice(); }),
+                     winTeam: d.mode === 'teams' ? d.winIdx : null };
+      if (d.mode === 'individual') return [head].concat(resultEvents(Object.assign({}, d, { kind: 'regular' })));
+      const sg = d.song ? { id: d.song.id, title: d.song.title, artist: d.song.artist } : null;
+      return [head,
+        { type: 'results', teams: true, win: d.winner.id, high: ids(d.highs), low: ids(d.lows), btm2: ids(d.btm2) },
+        { type: 'lipsync', queens: ids(d.btm2), stay: d.stay.id, double: d.double || null,
+          forcedByCap: d.double ? false : d.forcedByCap, song: sg },
+        { type: 'elimination', double: d.double || null,
+          queen: d.double === 'shantay' ? null : d.out.id,
+          queens: d.double === 'shantay' ? [] : d.double === 'sashay' ? [d.out.id, d.stay.id] : [d.out.id] }];
+    }
     if (d.kind === 'talent1' || d.kind === 'talent2') {
       const song = function (s) { return s ? { id: s.id, title: s.title, artist: s.artist } : null; };
       const evs = [
@@ -582,6 +608,31 @@ const GRX = (function () {
 
   function commitEpisode(state, d) {
     if (d.kind === 'talent1' || d.kind === 'talent2') return commitTalentShow(state, d);
+    if (d.kind === 'groups' && d.mode === 'teams') {
+      const idsG = function (list) { return list.map(function (q) { return q.id; }); };
+      const placement = {};
+      d.highs.forEach(function (q) { placement[q.id] = 'HIGH'; });
+      d.lows.forEach(function (q) { placement[q.id] = 'LOW'; });
+      d.btm2.forEach(function (q) { placement[q.id] = 'BTM2'; });
+      placement[d.winner.id] = 'WIN';
+      const events = d.events.concat(resultEvents(d));
+      d.active.forEach(function (q) { q.placements.push(placement[q.id]); });
+      d.winner.wins++;
+      state.lastWinner = d.winner.id;
+      d.btm2.forEach(function (q) { q.lipSyncs++; });
+      const goingHome = d.double === 'shantay' ? [] : d.double === 'sashay' ? [d.out, d.stay] : [d.out];
+      goingHome.forEach(function (q) {
+        q.status = 'eliminated';
+        q.eliminatedEp = state.episode;
+        state.eliminated.push({ id: q.id, episode: state.episode });
+      });
+      const log = { episode: state.episode, queensLeft: d.n, double: d.double || null, appearing: idsG(d.active),
+                    girlGroups: { mode: 'teams', teams: d.groupIds, winTeam: d.winIdx }, events: events };
+      state.episodes.push(log);
+      state.episode++;
+      if (activeQueens(state).length <= state.finaleAt) state.done = true;
+      return log;
+    }
     if (d.kind === 'legacy') {
       const idsL = function (list) { return list.map(function (q) { return q.id; }); };
       const placement = {};
@@ -658,6 +709,7 @@ const GRX = (function () {
 
     const log = { episode: state.episode, queensLeft: d.n, double: d.double || null,
                   appearing: ids(d.active), events: events };
+    if (d.kind === 'groups') log.girlGroups = { mode: 'individual', teams: d.groupIds, winTeam: null };
     state.episodes.push(log);
     state.episode++;
     if (activeQueens(state).length <= state.finaleAt) state.done = true;   // finale: see runFinale
@@ -680,6 +732,7 @@ const GRX = (function () {
   function rigOptions(d) {
     if (!d) return null;
     if (d.kind === 'talent1' || d.kind === 'talent2') return null;     // Riggory for the talent show: not built yet
+    if (d.kind === 'groups') return null;                              // Riggory for Girl Groups: not built yet
     if (d.kind === 'legacy') {
       const ids0 = function (list) { return list.map(function (q) { return q.id; }); };
       return { legacy: true, blocked: !!d.blocked,
@@ -832,6 +885,44 @@ const GRX = (function () {
     r.rigged = !!d.rigged || r.tops[0] !== d.tops[0] || r.low !== d.low || r.out !== d.out ||
                (r.double || null) !== (d.double || null);
     return r;
+  }
+
+  /* ---------- Girl Groups ----------
+     applyGroups(state, draft, groupIds, mode) -> a NEW draft with the result.
+       groupIds: [[ids], [ids]]   the two groups the user picked
+       mode: 'teams' | 'individual' | null (null = keep the earlier pick, else random)
+     Individual: the normal regular-episode result.
+     Teams: each team scores the AVERAGE of its members' episode scores. The higher
+     team wins: its best queen is WIN, the rest HIGH. On the losing team the two
+     weakest are BTM2 and everyone else is LOW. */
+  function applyGroups(state, d, groupIds, mode) {
+    if (d.resolved && d.song) {            // re-applying: give the old song back
+      const i = state.songHistory.lastIndexOf(d.song.id);
+      if (i !== -1) state.songHistory.splice(i, 1);
+    }
+    const m = mode || d.mode || (state.rng() < 0.5 ? 'teams' : 'individual');
+    const base = Object.assign({}, d, { groupIds: groupIds.map(function (g) { return g.slice(); }), mode: m, resolved: true });
+    if (m === 'individual') {
+      const reg = prepareRegular(state, d.active, d.ranked, d.n, d.shape, d.events);
+      return Object.assign(base, reg, { kind: 'groups', mode: 'individual' });
+    }
+    const byId = function (id) { return d.active.find(function (q) { return q.id === id; }); };
+    const teams = groupIds.map(function (g) {
+      return g.map(byId).sort(function (a, b) { return d.total[b.id] - d.total[a.id]; });
+    });
+    const avg = function (t) { return t.reduce(function (sum, q) { return sum + d.total[q.id]; }, 0) / t.length; };
+    const winIdx = avg(teams[0]) >= avg(teams[1]) ? 0 : 1;
+    const win = teams[winIdx].slice(), lose = teams[1 - winIdx];
+    if (state.lastWinner && win.length > 1 && win[0].id === state.lastWinner && state.rng() >= C.repeatWinChance) {
+      const t = win[0]; win[0] = win[1]; win[1] = t;
+    }
+    const btm2 = lose.slice(-2);
+    const lows = lose.slice(0, lose.length - 2);
+    const dec = decideBtm2(state, btm2, d.n, C.doubleShantayChance, C.doubleSashayChance);
+    const song = pickFresh(state, typeof LIPSYNC_SONGS !== 'undefined' ? LIPSYNC_SONGS : [], state.songHistory);
+    return Object.assign(base, { mode: 'teams', winIdx: winIdx, winTeam: win, loseTeam: lose, winner: win[0],
+      highs: win.slice(1), lows: lows, btm2: btm2, stay: dec.stay, out: dec.out, forcedByCap: dec.forcedByCap,
+      double: dec.double, canDoubleSashay: dec.canDoubleSashay, song: song });
   }
 
   function runEpisode(state) {
@@ -1167,7 +1258,7 @@ const GRX = (function () {
     return table.sort(function (a, b) { return b.final3Pct - a.final3Pct; });
   }
 
-  return { newSeason: newSeason, prepareEpisode: prepareEpisode, commitEpisode: commitEpisode, applyRig: applyRig, resultEvents: resultEvents, rigOptions: rigOptions, runEpisode: runEpisode, runSeason: runSeason, runFinale: runFinale, applyFinaleRig: applyFinaleRig, finaleRigOptions: finaleRigOptions,
+  return { applyGroups: applyGroups, newSeason: newSeason, prepareEpisode: prepareEpisode, commitEpisode: commitEpisode, applyRig: applyRig, resultEvents: resultEvents, rigOptions: rigOptions, runEpisode: runEpisode, runSeason: runSeason, runFinale: runFinale, applyFinaleRig: applyFinaleRig, finaleRigOptions: finaleRigOptions,
            simulate: simulate, getEpisodeShape: getEpisodeShape };
 
 })();

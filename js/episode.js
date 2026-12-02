@@ -349,35 +349,7 @@ const Episode = (function () {
     return out;
   }
 
-  function buildScenes(log) {
-    const ev = {};
-    log.events.forEach(function (e) { ev[e.type] = e; });
-    if (log.talentShow) return buildTalentScenes(log, ev);
-    if (log.legacy) return buildLegacyScenes(log, ev);
-    if (log.premiere) return buildPremiereScenes(log, ev);
-    const out = [];
-
-    // Everyone still in the competition this week
-    const everyone = mix(log, 'runway', ev.safe.queens.concat(ev.critiques.tops, ev.critiques.bottoms));
-
-    if (ev.entrance) {
-      out.push({ id: 'entrance', title: 'Welcome to the Werk Room',
-                 text: 'The queens enter one by one.',
-                 groups: [{ items: plain(ev.entrance.queens) }] });
-    }
-
-    out.push({ id: 'challenge', title: 'This week\u2019s maxi challenge', big: ev.challenge.name });
-    const cats = [];
-    C_BANDS().forEach(function (id) {
-      if (ev.challenge.bands[id].length) cats.push({ ids: ev.challenge.bands[id], text: BAND_TEXT[id] });
-    });
-    out.push({ id: 'challenge-perform', kicker: 'The main challenge', title: ev.challenge.name, cats: cats });
-
-    out.push({ id: 'runway', kicker: 'The runway',
-               title: ev.runway.theme ? ev.runway.theme.name : 'The runway',
-               text: 'The queens walk the runway.',
-               groups: [{ items: plain(everyone) }] });
-
+  function regularTopsBottoms(out, log, ev) {
     if (ev.safe.queens.length) {
       out.push({ id: 'safe', title: 'Safe',
                  text: 'These queens are safe and head to Untucked.',
@@ -421,6 +393,9 @@ const Episode = (function () {
     });
     out.push({ id: 'bottom', kicker: 'The bottom queens', together: true, groups: btmGroups });
 
+  }
+
+  function lipsyncTail(out, ev) {
     const song = ev.lipsync.song;
     out.push({ id: 'lipsync', title: 'Lip sync for your life',
                text: song ? '\u266A ' + song.title + ' \u2013 ' + song.artist + ' \u266A' : '',
@@ -449,6 +424,191 @@ const Episode = (function () {
     // Recap of every episode so far (gains one column per episode)
     out.push({ id: 'track', title: 'Track record', track: true });
 
+  }
+
+  /* ---------- Girl Groups ---------- */
+  const TEAMS = [ { name: 'Gold', color: '#e6b800' }, { name: 'Violet', color: '#8a5be0' } ];
+  function teamName(i) { return TEAMS[i].name + ' Team'; }
+
+  function buildGroupScenes(log, ev) {
+    const out = [];
+    const gg = ev['girl-groups'];
+    const everyone = log.appearing;
+    if (ev.entrance) {
+      out.push({ id: 'entrance', title: 'Welcome to the Werk Room', text: 'The queens enter one by one.',
+                 groups: [{ items: plain(ev.entrance.queens) }] });
+    }
+    // 1. Announcement  2. Group selection
+    out.push({ id: 'gg-announce', title: 'This week\u2019s maxi challenge', big: 'Girl Groups',
+               text: 'The queens will be split into two groups. Each group will perform an original song.' });
+    out.push({ id: 'gg-pick', kicker: 'Girl Groups', title: 'Choose the groups',
+               text: 'Tap queens to add them to a group. The groups must be as even as possible.',
+               groupPick: { queens: everyone, caps: [Math.ceil(everyone.length / 2), Math.floor(everyone.length / 2)] } });
+    if (!gg) return out;                      // groups not chosen yet: the rest is built after Continue
+
+    const teamOf = {};
+    gg.teams.forEach(function (g, t) { g.forEach(function (id) { teamOf[id] = t; }); });
+
+    // 3. Performances, with each queen's group on her card
+    const cats = [];
+    C_BANDS().forEach(function (id) {
+      if (ev.challenge.bands[id].length) cats.push({ ids: ev.challenge.bands[id], text: BAND_TEXT[id] });
+    });
+    out.push({ id: 'gg-perform', kicker: 'The main challenge', title: 'Girl Groups', cats: cats, badges: teamOf });
+
+    // 4. Runway
+    out.push({ id: 'runway', kicker: 'The runway',
+               title: ev.runway.theme ? ev.runway.theme.name : 'The runway',
+               text: 'The queens walk the runway.',
+               groups: [{ items: plain(mix(log, 'runway', everyone)) }] });
+
+    // 5. Teams or individually?
+    const teams = gg.mode === 'teams';
+    out.push({ id: 'gg-mode', kicker: 'The judges have decided', title: teams ? 'Judged as teams' : 'Judged individually',
+               text: teams ? 'This week, you are being judged as teams. One team will win, and the other team will face the consequences.'
+                           : 'This week, every queen is being judged on her own.' });
+
+    if (!teams) {
+      regularTopsBottoms(out, log, ev);       // 6 safe, 7 critiques, 8 top, 9 bottom
+      lipsyncTail(out, ev);                   // 10-13
+      return out;
+    }
+
+    const r = ev.results;
+    const winIdx = gg.winTeam;
+    const winIds = gg.teams[winIdx];
+    const wn = teamName(winIdx);
+    // 6. Winning team
+    out.push({ id: 'gg-winteam', kicker: 'The winning team', title: wn,
+               text: wn + ', you are the winning team of this week\u2019s challenge.',
+               groups: [{ items: plain(winIds) }] });
+    // 7. Stand-out queen
+    out.push({ id: 'gg-standout', kicker: 'The winning team', together: true,
+               text: wn + ' may have been the best this week, but one queen stood out in particular.',
+               groups: [{ items: plain(winIds) }] });
+    // 8. Winner + highs
+    const topGroups = [{ size: 'mid', items: [item(r.win, 'WIN', 'win', 'winner')],
+                         text: name(r.win) + ', condragulations you are the winner of this week\u2019s challenge!!' }];
+    if (r.high.length) topGroups.push({ size: 'compact', items: r.high.map(function (id) { return item(id, 'HIGH', 'high'); }),
+                                        text: 'Excellent work this week, you are safe.' });
+    out.push({ id: 'gg-winner', kicker: 'The top queens', together: true, groups: topGroups });
+    // 9. Losing team: lows + BTM2
+    const btmGroups = [];
+    if (r.low.length) btmGroups.push({ size: 'compact', items: r.low.map(function (id) { return item(id, 'LOW', 'low'); }),
+                                       text: 'You were on the losing team, but you are... safe.' });
+    btmGroups.push({ size: 'compact', items: r.btm2.map(function (id) { return item(id, 'BTM2', 'btm'); }),
+                     text: r.btm2.map(name).join(', ') + ', I\u2019m sorry my dear, but you are up for elimination.' });
+    out.push({ id: 'gg-losing', kicker: 'The losing team: ' + teamName(1 - winIdx), together: true, groups: btmGroups });
+    lipsyncTail(out, ev);                     // 10-13
+    return out;
+  }
+
+  // Group selection screen state (tap-to-assign)
+  let gpState = null;
+  function gpComplete() { return !!gpState && gpState.teams[0].length === gpState.caps[0] && gpState.teams[1].length === gpState.caps[1]; }
+
+  function gpCard(id, onClick) {
+    const b = make('button', 'gp-pick');
+    b.type = 'button';
+    b.setAttribute('aria-label', name(id));
+    b.appendChild(makeQueenCard(id));
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function drawGroupPick(gp) {
+    const key = season.episode + ':' + gp.queens.join(',');
+    if (!gpState || gpState.key !== key) gpState = { key: key, caps: gp.caps, queens: gp.queens, teams: [[], []], active: 0 };
+    const box = make('div', 'gp');
+    stageBox.appendChild(box);
+    renderGroupPick(box);
+  }
+
+  function renderGroupPick(box) {
+    const s = gpState;
+    box.textContent = '';
+    const row = make('div', 'gp-teams');
+    [0, 1].forEach(function (t) {
+      const panel = make('div', 'gp-team' + (s.active === t ? ' is-active' : ''));
+      panel.style.setProperty('--team', TEAMS[t].color);
+      const head = make('button', 'gp-team-head', teamName(t) + '  ' + s.teams[t].length + '/' + s.caps[t]);
+      head.type = 'button';
+      head.addEventListener('click', function () { s.active = t; renderGroupPick(box); });
+      const slots = make('div', 'gp-slots');
+      s.teams[t].forEach(function (id) {
+        slots.appendChild(gpCard(id, function () {
+          s.teams[t].splice(s.teams[t].indexOf(id), 1); s.active = t; renderGroupPick(box);
+        }));
+      });
+      panel.appendChild(head); panel.appendChild(slots); row.appendChild(panel);
+    });
+    box.appendChild(row);
+
+    const pool = s.queens.filter(function (id) { return s.teams[0].indexOf(id) === -1 && s.teams[1].indexOf(id) === -1; });
+    if (pool.length) {
+      box.appendChild(make('h4', 'scene-group-label', 'Unassigned'));
+      const pl = make('div', 'gp-slots');
+      pool.forEach(function (id) {
+        pl.appendChild(gpCard(id, function () {
+          let t = s.active;
+          if (s.teams[t].length >= s.caps[t]) t = 1 - t;
+          if (s.teams[t].length >= s.caps[t]) return;
+          s.teams[t].push(id);
+          s.active = (s.teams[t].length >= s.caps[t] && s.teams[1 - t].length < s.caps[1 - t]) ? 1 - t : t;
+          renderGroupPick(box);
+        }));
+      });
+      box.appendChild(pl);
+    }
+    const actions = make('div', 'gp-actions');
+    const rnd = make('button', 'btn small', 'Random');
+    rnd.type = 'button';
+    rnd.addEventListener('click', function () {
+      const q = s.queens.slice();
+      for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = q[i]; q[i] = q[j]; q[j] = x; }
+      s.teams = [q.slice(0, s.caps[0]), q.slice(s.caps[0])];
+      renderGroupPick(box);
+    });
+    const clr = make('button', 'btn small', 'Clear');
+    clr.type = 'button';
+    clr.addEventListener('click', function () { s.teams = [[], []]; s.active = 0; renderGroupPick(box); });
+    actions.appendChild(rnd); actions.appendChild(clr);
+    box.appendChild(actions);
+    updateButton();
+  }
+
+  function buildScenes(log) {
+    const ev = {};
+    log.events.forEach(function (e) { ev[e.type] = e; });
+    if (log.talentShow) return buildTalentScenes(log, ev);
+    if (log.girlGroups) return buildGroupScenes(log, ev);
+    if (log.legacy) return buildLegacyScenes(log, ev);
+    if (log.premiere) return buildPremiereScenes(log, ev);
+    const out = [];
+
+    // Everyone still in the competition this week
+    const everyone = mix(log, 'runway', ev.safe.queens.concat(ev.critiques.tops, ev.critiques.bottoms));
+
+    if (ev.entrance) {
+      out.push({ id: 'entrance', title: 'Welcome to the Werk Room',
+                 text: 'The queens enter one by one.',
+                 groups: [{ items: plain(ev.entrance.queens) }] });
+    }
+
+    out.push({ id: 'challenge', title: 'This week\u2019s maxi challenge', big: ev.challenge.name });
+    const cats = [];
+    C_BANDS().forEach(function (id) {
+      if (ev.challenge.bands[id].length) cats.push({ ids: ev.challenge.bands[id], text: BAND_TEXT[id] });
+    });
+    out.push({ id: 'challenge-perform', kicker: 'The main challenge', title: ev.challenge.name, cats: cats });
+
+    out.push({ id: 'runway', kicker: 'The runway',
+               title: ev.runway.theme ? ev.runway.theme.name : 'The runway',
+               text: 'The queens walk the runway.',
+               groups: [{ items: plain(everyone) }] });
+
+    regularTopsBottoms(out, log, ev);
+    lipsyncTail(out, ev);
     return out;
   }
 
@@ -461,7 +621,7 @@ const Episode = (function () {
     return node;
   }
 
-  function makeQueenCard(id, fx) {
+  function makeQueenCard(id, fx, team) {
     const queen = queenData(id);
     const card = make('div', 'queen-card scene-card' + (fx === 'winner' ? ' is-winner' : '') +
                              (fx === 'glow' ? ' is-glow' : '') + (fx === 'out' ? ' is-out' : '') +
@@ -481,6 +641,11 @@ const Episode = (function () {
 
     card.appendChild(portrait);
     card.appendChild(label);
+    if (team !== undefined && team !== null) {
+      const badge = make('span', 'team-badge', teamName(team).toUpperCase());
+      badge.style.setProperty('--team', TEAMS[team].color);
+      card.appendChild(badge);
+    }
     return card;
   }
 
@@ -527,6 +692,7 @@ const Episode = (function () {
     if (scene.text)   stageBox.appendChild(make('p', 'scene-text', scene.text));
 
     if (scene.chop) drawChop(scene.chop);
+    if (scene.groupPick) drawGroupPick(scene.groupPick);
 
     // Performance categories: one row per category, each row appears as one piece
     if (scene.cats) {
@@ -535,7 +701,7 @@ const Episode = (function () {
         const row = make('div', 'scene-cat');
         row.style.setProperty('--d', (0.2 + i * 0.45).toFixed(2) + 's');
         const cards = make('div', 'scene-cat-cards');
-        cat.ids.forEach(function (id) { cards.appendChild(makeQueenCard(id)); });
+        cat.ids.forEach(function (id) { cards.appendChild(makeQueenCard(id, null, scene.badges ? scene.badges[id] : null)); });
         row.appendChild(cards);
         row.appendChild(make('span', 'scene-cat-text', cat.text));
         box.appendChild(row);
@@ -803,6 +969,7 @@ const Episode = (function () {
     if (d.kind === 'premiere') log.premiere = true;
     if (d.kind === 'legacy') { log.legacy = true; log.blocked = !!d.blocked; if (d.blocked) log.double = 'shantay'; }
     if (d.talent) log.talentShow = d.talent;
+    if (d.kind === 'groups') log.girlGroups = { resolved: !!d.resolved, mode: d.mode, teams: d.groupIds };
     return log;
   }
 
@@ -1068,6 +1235,61 @@ const Episode = (function () {
   }
 
 
+  /* ---------- Girl Groups: Choose Outcome (judged in teams or individually) ---------- */
+  function openGroupMode() {
+    if (!draft || draft.kind !== 'groups' || !draft.resolved) return;
+    ensureRigDialog();
+    let pick = draft.mode;
+    rigTitle.textContent = 'Choose how it is judged';
+    rigText.textContent = 'Pick teams or individual judging. If you don\u2019t choose, it is random.';
+    rigDialog.classList.remove('modal--wide');
+    rigGrid.textContent = '';
+    rigExtra.textContent = '';
+    rigGrid.dataset.kind = '';
+    rigGrid.classList.add('gg-modes');
+    rigDialog.addEventListener('close', function () { rigGrid.classList.remove('gg-modes'); }, { once: true });
+    const opts = [['teams', 'Judged in teams'], ['individual', 'Judged individually']];
+    function paint() {
+      Array.from(rigGrid.children).forEach(function (b, i) {
+        const on = opts[i][0] === pick;
+        b.classList.toggle('is-selected', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+    }
+    opts.forEach(function (o) {
+      const b = make('button', 'gg-mode-btn', o[1]);
+      b.type = 'button';
+      b.addEventListener('click', function () { pick = o[0]; paint(); });
+      rigGrid.appendChild(b);
+    });
+    paint();
+    rigActions.textContent = '';
+    const cancel = make('button', 'btn small rig-cancel', 'Cancel');
+    cancel.type = 'button';
+    cancel.addEventListener('click', function () { rigDialog.close(); });
+    const lock = make('button', 'btn small rig-lock', 'Lock In');
+    lock.type = 'button';
+    lock.addEventListener('click', function () {
+      draft = GRX.applyGroups(season, draft, draft.groupIds, pick);
+      rebuildKeepingPlace();
+      rigDialog.close();
+    });
+    rigActions.appendChild(cancel);
+    rigActions.appendChild(lock);
+    document.body.classList.add('rig-open');
+    rigDialog.showModal();
+  }
+
+  // Rebuild the scenes from the current draft and stay on the same screen
+  function rebuildKeepingPlace() {
+    currentLog = previewLog(draft);
+    scenes = buildScenes(currentLog);
+    const at = scenes.findIndex(function (s) { return s.id === shownId; });
+    if (at !== -1) sceneIndex = at + 1;
+    updateDev(scenes[sceneIndex - 1]);
+    updateButton();
+  }
+
   /* ---------- Riggory: finale (Top 3 / Top 4) ----------
      'finale-cut-announce' (Top 4): choose who is cut.
      'crown-ls-1' / 'crown-ls-2' (Lip Sync For The Crown): who wins each lip sync.
@@ -1147,6 +1369,7 @@ const Episode = (function () {
 
   /* ---------- 5. Buttons and start-up ---------- */
   function updateButton() {
+    nextBtn.disabled = shownId === 'gg-pick' && !!draft && !draft.resolved && !gpComplete();
     const allShown = sceneIndex >= scenes.length;
     if (season.finale && allShown) nextBtn.textContent = 'New season';
     else nextBtn.textContent = (allShown && season.done) ? 'To the finale' : 'Continue';
@@ -1155,7 +1378,8 @@ const Episode = (function () {
       const mode = shownId === 'lipsync' ? 'lipsync' : (shownId === 'chop' ? 'chop' : 'results');
       const episodeRig = draft && (shownId === 'critiques' || shownId === 'lipsync' || (shownId === 'chop' && draft.kind === 'legacy')) &&
                          rigStepsFor(mode, GRX.rigOptions(draft)).length;
-      rigBtn.hidden = !(episodeRig || finaleRigKind());
+      const modeRig = shownId === 'gg-perform' && !!draft && draft.kind === 'groups' && draft.resolved;
+      rigBtn.hidden = !(episodeRig || finaleRigKind() || modeRig);
     }
   }
 
@@ -1163,6 +1387,7 @@ const Episode = (function () {
     season = GRX.newSeason(Cast.getQueens(), Setup.get());
     rigOn = (season.settings.extras || []).indexOf('riggory') !== -1;
     draft = null;
+    gpState = null;
     shownId = 'start';
     scenes = [];
     sceneIndex = 0;
@@ -1175,6 +1400,11 @@ const Episode = (function () {
 
   // Show the next scene; when the episode is over, simulate the next one
   function next() {
+    // Girl Groups: the groups are locked in when Continue is pressed on the selection screen
+    if (shownId === 'gg-pick' && draft && !draft.resolved && gpComplete()) {
+      draft = GRX.applyGroups(season, draft, gpState.teams, null);     // judging mode random unless chosen later
+      rebuildKeepingPlace();
+    }
     if (sceneIndex >= scenes.length) {
       if (season.finale) { Nav.go('setup'); return; }            // season over: back to setup
       if (season.done) {
@@ -1183,13 +1413,10 @@ const Episode = (function () {
         sceneIndex = 0;
         episodeTag.textContent = 'The finale';
       } else {
-        if (rigOn) {
-          const d = GRX.prepareEpisode(season);
-          if (d) { draft = d; currentLog = previewLog(d); }          // recorded later (see below)
-          else currentLog = null;
-        } else {
-          currentLog = GRX.runEpisode(season);
-        }
+        const d = GRX.prepareEpisode(season);
+        if (d && (rigOn || d.kind === 'groups')) { draft = d; currentLog = previewLog(d); }   // recorded later (see below)
+        else if (d) { draft = null; currentLog = GRX.commitEpisode(season, d); }
+        else currentLog = null;
         scenes = buildScenes(currentLog);
         sceneIndex = 0;
         episodeTag.textContent = 'Episode ' + currentLog.episode;   // stays put, never fades
@@ -1268,6 +1495,7 @@ const Episode = (function () {
     rigBtn.textContent = 'Choose Outcome';
     rigBtn.hidden = true;
     rigBtn.addEventListener('click', function () {
+      if (shownId === 'gg-perform') { openGroupMode(); return; }
       const fk = finaleRigKind();
       if (fk) openFinaleRig(fk);
       else openRig(shownId === 'lipsync' ? 'lipsync' : (shownId === 'chop' ? 'chop' : 'results'));
