@@ -122,6 +122,47 @@ const Setup = (function () {
     return label;
   }
 
+  // A menu button + its popup (menus: [...] in options.js). The popup lives
+  // INSIDE #settings so the existing input lookups and change listener still work.
+  function makeMenu(group, menu) {
+    const fragment = document.createDocumentFragment();
+
+    const button = make('button', 'btn small menu-btn');
+    button.type = 'button';
+    button.dataset.group = group.id;
+    button.dataset.menu = menu.id;
+    button.appendChild(make('span', 'menu-label', menu.label));
+    const badge = make('span', 'menu-badge');
+    badge.hidden = true;
+    button.appendChild(badge);
+
+    const dlg = make('dialog', 'modal modal--menu');
+    dlg.appendChild(make('h3', 'modal-title', menu.label));
+    if (menu.help) dlg.appendChild(make('p', 'modal-text', menu.help));
+
+    const options = make('div', 'options');
+    options.setAttribute('role', 'group');
+    options.setAttribute('aria-label', menu.label);
+    group.choices.forEach(function (choice) {
+      if (choice.menu === menu.id) options.appendChild(makeChoice(group, choice));
+    });
+    dlg.appendChild(options);
+
+    const done = make('button', 'btn small modal-dismiss', 'Done');
+    done.type = 'button';
+    done.addEventListener('click', function () { dlg.close(); });
+    dlg.appendChild(done);
+
+    // Escape closes only the popup (not back to Home); clicking outside closes it too
+    dlg.addEventListener('keydown', function (event) { event.stopPropagation(); });
+    dlg.addEventListener('click', function (event) { if (event.target === dlg) dlg.close(); });
+    button.addEventListener('click', function () { dlg.showModal(); });
+
+    fragment.appendChild(button);
+    fragment.appendChild(dlg);
+    return fragment;
+  }
+
   function makeGroup(group) {
     const section = make('section', 'group');
     section.dataset.group = group.id;
@@ -133,11 +174,31 @@ const Setup = (function () {
     options.setAttribute('role', group.type === 'multi' ? 'group' : 'radiogroup');
     options.setAttribute('aria-label', group.label);
     group.choices.forEach(function (choice) {
-      options.appendChild(makeChoice(group, choice));
+      if (!choice.menu) options.appendChild(makeChoice(group, choice));   // menu choices go in popups
     });
     section.appendChild(options);
 
+    if (group.menus && group.menus.length) {
+      const row = make('div', 'menu-row');
+      group.menus.forEach(function (menu) { row.appendChild(makeMenu(group, menu)); });
+      section.appendChild(row);
+    }
+
     return section;
+  }
+
+  function refreshMenus() {
+    container.querySelectorAll('.menu-btn').forEach(function (btn) {
+      const group = findGroup(btn.dataset.group);
+      const available = group.choices.filter(function (c) {
+        return c.menu === btn.dataset.menu && (!c.formats || c.formats.indexOf(state.format) !== -1);
+      });
+      const on = available.filter(function (c) { return state[group.id].indexOf(c.id) !== -1; }).length;
+      const badge = btn.querySelector('.menu-badge');
+      btn.hidden = available.length === 0;
+      badge.textContent = on + ' on';
+      badge.hidden = on === 0;
+    });
   }
 
   let forceNote = null;     // the "this format locks other settings" message

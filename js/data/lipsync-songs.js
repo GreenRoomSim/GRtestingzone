@@ -65,5 +65,6 @@ const LIPSYNC_SONGS = [
   { id: 'alejandro', title: 'Alejandro', artist: 'Lady Gaga' },
   { id: 'groove-is-in-the-heart', title: 'Groove Is in the Heart', artist: 'Deee-Lite' },
   { id: 'call-me', title: 'Call Me', artist: 'Blondie' },
+  { id: 'i-m-every-woman', title: 'I\u2019m Every Woman', artist: 'Chaka Khan' },
   { id: 'dangerous-woman', title: 'Dangerous Woman', artist: 'Ariana Grande' }
 ];

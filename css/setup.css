@@ -261,6 +261,45 @@
 
 .modal-dismiss { min-width: 150px; margin-bottom: 6px; }
 
+/* ---------- Extras: popup menu buttons (built by js/setup.js) ---------- */
+.menu-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+  margin-top: 16px;
+  padding-bottom: 8px;                 /* room for the buttons' 3D underside */
+}
+
+.menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* "2 on" pill: bright green normally, white when the button is hovered/focused */
+.menu-badge {
+  padding: 2px 10px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--ink-deep);
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menu-btn:not(:disabled):hover .menu-badge { background: #fff; }
+}
+.menu-btn:focus-visible .menu-badge { background: #fff; }
+
+/* The popup: same .modal look, wider, one option per row */
+.modal--menu { width: min(92vw, 460px); }
+.modal--menu .modal-text { margin-bottom: 8px; }
+.modal--menu .options {
+  grid-template-columns: 1fr;
+  margin: 14px 0 22px;
+  text-align: left;
+}
 
 /* ---------- 3. Cast panel (right) ---------- */
 .cast-panel {
@@ -453,6 +492,7 @@
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;            /* names can use up to 3 lines */
+  line-clamp: 3;           /* names can use up to 3 lines */
   overflow: hidden;
 }
 

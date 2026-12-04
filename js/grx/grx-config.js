@@ -108,6 +108,8 @@ const GRX_CONFIG = {
       weights: { acting: 0.5, comedy: 0.5 } },
     { id: 'ball', once: true,        name: 'Ball',        category: 'design', firstEpisode: 'never',
       weights: { design: 1 } },
+    { id: 'roast', once: true,    name: 'Roast',    category: 'comedy', stages: ['middle','end'],
+      weights: { comedy: 1 } },
     { id: 'makeover', once: true,    name: 'Makeover',    category: 'design', stages: ['end'],
       weights: { design: 0.7, performance: 0.3 } }
   ],

@@ -95,11 +95,15 @@ const SETUP_OPTIONS = [
     type: 'multi',
     help: 'Optional extras. Everything here is off by default.',
     defaults: [],
+    menus: [
+      { id: 'challenges', label: 'Challenges',    help: 'Special challenges you can switch on.' },
+      { id: 'finale',     label: 'Finale extras', help: 'Awards handed out at the finale.' }
+    ],
     choices: [
-      { id: 'riggory',    label: 'User Riggory', note: 'Choose the outcome of each episode if you want to' },
-      { id: 'talentshow', label: 'Talent Show',  note: 'Needs 10+ queens', formats: ['regular'] },
-      { id: 'congeniality', label: 'Miss Congeniality', note: 'Awarded to the most robbed queen' },
-      { id: 'goldenboot',   label: 'Golden Boot',       note: 'Awarded to the worst look of the season' }
+      { id: 'riggory',      label: 'User Riggory', note: 'Choose the outcome of each episode if you want to' },
+      { id: 'talentshow',   label: 'Talent Show',        note: 'Needs 10+ queens', formats: ['regular'], menu: 'challenges' },
+      { id: 'congeniality', label: 'Miss Congeniality',  note: 'Awarded to the most robbed queen',        menu: 'finale' },
+      { id: 'goldenboot',   label: 'Golden Boot',        note: 'Awarded to the worst look of the season', menu: 'finale' }
     ]
   }
 
