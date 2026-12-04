@@ -24,7 +24,8 @@ const TrackRecord = (function () {
     WIN: 'p-win', TOP2: 'p-top2', HIGH: 'p-high', SAFE: 'p-safe',
     LOW: 'p-low', BTM2: 'p-btm', BTM3: 'p-btm', ELIM: 'p-elim',
     BTM1: 'p-btm', RUN: 'p-run', 'SAFE-C': 'p-safe-crit',
-    WINNER: 'p-winner', 'RUNNER UP': 'p-runner', GUEST: 'p-guest'
+    WINNER: 'p-winner', 'RUNNER UP': 'p-runner', GUEST: 'p-guest',
+    'MISS CON': 'p-miss-con', 'GOLDEN BOOT': 'p-golden-boot'
   };
 
   function make(tag, className, text) {
@@ -210,9 +211,14 @@ const TrackRecord = (function () {
           if (queen.lostRound1) {
             row.appendChild(make('td', 'p-lost-r1', 'LOST\n1ST\nROUND'));   // Lip Sync For The Crown
           } else {
-            const fin = queen.status === 'active'
+            const aw = season.awards || {};
+            let fin = queen.status === 'active'
               ? (queen.finalRank === 1 ? 'WINNER' : 'RUNNER UP')
               : 'GUEST';
+            if (fin === 'GUEST') {
+              if (aw.congeniality === queen.id) fin = 'MISS CON';
+              else if (aw.goldenBoot === queen.id) fin = 'GOLDEN BOOT';
+            }
             row.appendChild(make('td', PLACEMENT_CLASS[fin], fin));
           }
         }

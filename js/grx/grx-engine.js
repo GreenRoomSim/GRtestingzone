@@ -1005,6 +1005,35 @@ const GRX = (function () {
   }
 
 
+  /* ---------- Finale awards (Miss Congeniality, Golden Boot) ----------
+     Stores state.awards = { congeniality: id, goldenBoot: id } (only for the
+     extras that are switched on). Eligible: everyone not in the finale. */
+  function pickAwards(state) {
+    const A = C.awards;
+    const extras = (state.settings && state.settings.extras) || [];
+    state.awards = {};
+    if (!A) return;
+    let pool = state.queens.filter(function (q) { return q.status !== 'active' && !q.finaleCut; });
+    const pickRandom = function (list) { return list[Math.floor(state.rng() * list.length)]; };
+
+    if (extras.indexOf(A.congeniality.id) !== -1 && pool.length) {
+      const pts = A.congeniality.points;
+      const record = function (q) { return q.placements.reduce(function (s, p) { return s + (pts[p] || 0); }, 0); };
+      const winner = state.rng() < A.congeniality.randomChance
+        ? pickRandom(pool)
+        : pool.slice().sort(function (a, b) { return record(b) - record(a); })[0];
+      state.awards.congeniality = winner.id;
+      pool = pool.filter(function (q) { return q !== winner; });
+    }
+
+    if (extras.indexOf(A.goldenBoot.id) !== -1 && pool.length) {
+      const look = function (q) { return q.stats.design + state.rng() * A.goldenBoot.lookRoll; };
+      const scored = pool.map(function (q) { return { q: q, s: look(q) }; });
+      state.awards.goldenBoot = scored.sort(function (a, b) { return a.s - b.s; })[0].q.id;
+    }
+  }
+
+
   /* ---------- The finale ---------- */
   // Runs once the regular episodes are done (state.done). Every finalist lip
   // syncs; the best total (see GRX_CONFIG.finale) is crowned, the rest are
@@ -1015,6 +1044,13 @@ const GRX = (function () {
   //     guests: [ids, in elimination order],
   //     song, winner: id, runnersUp: [ids, best first] }
   function runFinale(state) {
+    if (state.finale) return state.finale;
+    const log = runFinaleCore(state);
+    if (log) pickAwards(state);
+    return log;
+  }
+
+  function runFinaleCore(state) {
     if (state.finale) return state.finale;
     if (!state.done) return null;
 

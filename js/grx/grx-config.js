@@ -240,6 +240,19 @@ const GRX_CONFIG = {
     recordChaos: 2
   },
 
+  /* FINALE AWARDS (Extras on the setup screen, off by default). Given to queens
+     who are NOT in the finale; they replace GUEST on the track record. One
+     award per queen. Miss Congeniality is picked first, then the Golden Boot.
+       congeniality: the MOST ROBBED queen = the best season record among the
+                     eliminated queens (points below per placement), or with
+                     randomChance a random eligible queen instead.
+       goldenBoot:   the WORST LOOK = lowest design stat + a random roll. */
+  awards: {
+    congeniality: { id: 'congeniality', randomChance: 0.2,
+      points: { WIN: 2, TOP2: 1.5, HIGH: 1, SAFE: 0, 'SAFE-C': 0, RUN: 0, LOW: -0.25, BTM1: -0.5, BTM2: -0.5, BTM3: -0.5 } },
+    goldenBoot:   { id: 'goldenboot', lookRoll: 2 }
+  },
+
   finale: {
     /* WINNER (Top 3 / Top 4 finale): the finalist with the best TRACK RECORD
        wins with this chance. The rest of the chance is shared between the

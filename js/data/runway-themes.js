@@ -10,9 +10,6 @@
 
 const RUNWAY_THEMES = [
   { id: 'runway-realness', name: 'Runway Realness' },
-  { id: 'gold-realness',   name: 'Gold Realness' },
-  { id: 'swept-away',      name: 'Swept Away' },
-  { id: 'runway-realness', name: 'Runway Realness' },
   { id: 'gold-realness', name: 'Gold Realness' },
   { id: 'swept-away', name: 'Swept Away' },
   { id: 'denim-and-diamonds', name: 'Denim & Diamonds' },
@@ -47,7 +44,7 @@ const RUNWAY_THEMES = [
   { id: 'paint-the-town', name: 'Paint the Town' },
   { id: 'business-in-the-front', name: 'Business in the Front' },
   { id: 'feathers-and-finery', name: 'Feathers & Finery' },
-  { id: ' pop-art', name: 'Pop Art' },
+  { id: 'pop-art', name: 'Pop Art' },
   { id: 'gothic-glamour', name: 'Gothic Glamour' },
   { id: 'once-upon-a-runway', name: 'Once Upon a Runway' },
   { id: 'space-age-superstars', name: 'Space Age Superstars' },

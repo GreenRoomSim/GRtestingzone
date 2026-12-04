@@ -851,7 +851,12 @@ const Episode = (function () {
     out.push({ id: 'finale-guests', title: 'Welcome back to the stage',
                text: 'The queens of this season!',
                groups: [{ size: fin.guests.length > 8 ? 'compact' : 'mid',
-                          items: fin.guests.map(function (id) { return item(id, 'GUEST', 'guest'); }) }] });
+                          items: fin.guests.map(function (id) {
+                            const aw = season.awards || {};
+                            if (aw.congeniality === id) return item(id, 'MISS CON', 'miss-con');
+                            if (aw.goldenBoot === id) return item(id, 'GOLDEN BOOT', 'golden-boot');
+                            return item(id, 'GUEST', 'guest');
+                          }) }] });
 
     // 2b. Top 4 finale: one queen is cut before the final lip sync
     if (fin.cut) {
