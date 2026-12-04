@@ -851,12 +851,7 @@ const Episode = (function () {
     out.push({ id: 'finale-guests', title: 'Welcome back to the stage',
                text: 'The queens of this season!',
                groups: [{ size: fin.guests.length > 8 ? 'compact' : 'mid',
-                          items: fin.guests.map(function (id) {
-                            const aw = season.awards || {};
-                            if (aw.congeniality === id) return item(id, 'MISS CON', 'miss-con');
-                            if (aw.goldenBoot === id) return item(id, 'GOLDEN BOOT', 'golden-boot');
-                            return item(id, 'GUEST', 'guest');
-                          }) }] });
+                          items: fin.guests.map(function (id) { return item(id, 'GUEST', 'guest'); }) }] });
 
     // 2b. Top 4 finale: one queen is cut before the final lip sync
     if (fin.cut) {
@@ -873,6 +868,23 @@ const Episode = (function () {
                title: 'Now it\u2019s time for the top ' + count,
                text: 'The finalists enter the stage.',
                groups: [{ size: finalistSize(count), items: plain(fin.finalists) }] });
+
+    // 3b. Awards (only the ones switched on in Extras): an intro, then one screen per award
+    const aw = season.awards || {};
+    if (aw.congeniality || aw.goldenBoot) {
+      out.push({ id: 'awards-intro', kicker: 'Before we crown a winner', big: 'Awards',
+                 text: 'Now it\u2019s time for some awards.' });
+      if (aw.congeniality) {
+        out.push({ id: 'award-congeniality', kicker: 'The first award', title: 'Miss Congeniality',
+                   text: 'And the award for Miss Congeniality goes to\u2026 ' + name(aw.congeniality) + '!',
+                   groups: [{ big: true, items: [item(aw.congeniality, 'MISS CON', 'miss-con')] }] });
+      }
+      if (aw.goldenBoot) {
+        out.push({ id: 'award-goldenboot', kicker: aw.congeniality ? 'The next award' : 'The award', title: 'The Golden Boot',
+                   text: 'And the Golden Boot, for the worst look of the season, goes to\u2026 ' + name(aw.goldenBoot) + '!',
+                   groups: [{ big: true, items: [item(aw.goldenBoot, 'GOLDEN BOOT', 'golden-boot')] }] });
+      }
+    }
 
     // 4. The final lip sync (Lip Sync For The Crown plays three, see crownScenes)
     let pair = fin.finalists;
