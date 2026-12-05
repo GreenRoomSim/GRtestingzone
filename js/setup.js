@@ -147,6 +147,11 @@ const Setup = (function () {
       if (choice.menu === menu.id) options.appendChild(makeChoice(group, choice));
     });
     dlg.appendChild(options);
+    if (menu.emptyNote) {                       // shown while every choice here is unavailable
+      const note = make('p', 'modal-text menu-empty', menu.emptyNote);
+      note.hidden = true;
+      dlg.appendChild(note);
+    }
 
     const done = make('button', 'btn small modal-dismiss', 'Done');
     done.type = 'button';
@@ -189,19 +194,55 @@ const Setup = (function () {
 
   // Is this choice available with the current format and finale?
   function isAvailable(c) {
-    return (!c.formats || c.formats.indexOf(state.format) !== -1) &&
-           (!c.finales || c.finales.indexOf(state.finale) !== -1);
+    return !c.formats || c.formats.indexOf(state.format) !== -1;
+  }
+
+  // Finale-limited choices stay visible but are greyed out with a note
+  function finaleOk(c) {
+    return !c.finales || c.finales.indexOf(state.finale) !== -1;
+  }
+
+  function applyFinaleLocks() {
+    SETUP_OPTIONS.forEach(function (group) {
+      group.choices.forEach(function (c) {
+        if (!c.finales) return;
+        const input = container.querySelector('input[name="' + group.id + '"][value="' + c.id + '"]');
+        const opt = input && input.closest('.opt');
+        if (!opt) return;
+        const blocked = !finaleOk(c);
+        if (blocked) {
+          if (group.type === 'multi') state[group.id] = state[group.id].filter(function (id) { return id !== c.id; });
+          input.checked = false;
+          input.disabled = true;
+          input.dataset.finaleLock = '1';
+        } else if (input.dataset.finaleLock) {
+          input.disabled = false;
+          delete input.dataset.finaleLock;
+        }
+        opt.classList.toggle('opt--disabled', blocked);
+        const note = opt.querySelector('.opt-note');
+        if (note) note.textContent = blocked && c.blockedNote ? c.blockedNote : (c.note || '');
+      });
+    });
+  }
+
+  function menuAlways(btn) {
+    const group = findGroup(btn.dataset.group);
+    const menu = (group.menus || []).find(function (m) { return m.id === btn.dataset.menu; });
+    return !!(menu && menu.alwaysShow);
   }
 
   function refreshMenus() {
     container.querySelectorAll('.menu-btn').forEach(function (btn) {
       const group = findGroup(btn.dataset.group);
-      const available = group.choices.filter(function (c) {
-        return c.menu === btn.dataset.menu && isAvailable(c);
-      });
+      const inMenu = group.choices.filter(function (c) { return c.menu === btn.dataset.menu; });
+      const available = inMenu.filter(isAvailable);
+      const formatOk = inMenu.some(function (c) { return !c.formats || c.formats.indexOf(state.format) !== -1; });
+      const empty = btn.nextElementSibling && btn.nextElementSibling.querySelector('.menu-empty');
+      if (empty) empty.hidden = available.length !== 0;
       const on = available.filter(function (c) { return state[group.id].indexOf(c.id) !== -1; }).length;
       const badge = btn.querySelector('.menu-badge');
-      btn.hidden = available.length === 0;
+      btn.hidden = !formatOk && !menuAlways(btn);
       badge.textContent = on + ' on';
       badge.hidden = on === 0;
     });
@@ -294,6 +335,7 @@ const Setup = (function () {
       }
     });
     syncInputs();
+    applyFinaleLocks();
     refreshMenus();
   }
 

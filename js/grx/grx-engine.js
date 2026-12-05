@@ -91,7 +91,9 @@ const GRX = (function () {
       premiere: null,                       // set just below (a Talent Show premiere replaces it)
       splitGroups: null,                    // split premiere: [[ids ep 1], [ids ep 2]]
       btm2Cap: btm2CapFor(queens.length),   // BTM2 appearances that get a queen sent home
-      balut: null,                          // id of the Golden Balut holder (guaranteed a finale spot)
+      balut: null,
+      balutEp: null,                        // the episode the Balut was awarded in
+                               // id of the Golden Balut holder (guaranteed a finale spot)
       lastWinner: null,                     // id of last episode's winner
       runwayHistory: [],      // theme ids used so far
       songHistory: [],        // lip sync song ids used so far
@@ -500,6 +502,7 @@ const GRX = (function () {
     const tied = Object.keys(tally).filter(function (k) { return tally[k] === max; });
     const winner = tied[Math.floor(state.rng() * tied.length)];
     state.balut = winner;
+    state.balutEp = state.episode;
     return { type: 'balut', votes: votes, tally: tally, winner: winner, coinToss: tied.length > 1 ? tied : null };
   }
 

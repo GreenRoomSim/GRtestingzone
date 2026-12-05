@@ -159,5 +159,5 @@
 .track td.p-double-elim { background: #8b0000; color: #fff; }
 .track td.p-double-btm  { background: #ff69b4; }
 
-/* Golden Balut: SAFE with a yellow ring (the balut saved her from the bottom) */
-.track td.p-balut { box-shadow: inset 0 0 0 4px #ffd100; }
+/* Golden Balut: yellow ring on the cell of the episode she received it */
+.track td.p-balut { box-shadow: inset 0 0 0 4px #ffed00; }

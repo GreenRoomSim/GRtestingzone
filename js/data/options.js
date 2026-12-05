@@ -31,7 +31,8 @@
    formats out = shown for every format.
 
    A choice can also be limited to certain finales: add  finales: ['top4', 'crown']
-   (finale ids). It is hidden, and dropped if picked, when another finale is chosen.
+   (finale ids). It stays visible but greyed out (showing blockedNote) and is dropped
+   if picked when another finale is chosen. Menus with alwaysShow: true never hide.
 
    A choice can be locked while it is in development: add  locked: true  to it.
    It shows blurred with a lock icon, and clicking it opens a "coming soon"
@@ -102,13 +103,13 @@ const SETUP_OPTIONS = [
       { id: 'challenges', label: 'Challenges',    help: 'Special challenges you can switch on.' },
       { id: 'finale',     label: 'Finale extras', help: 'Awards handed out at the finale.' },
       { id: 'twists',     label: 'Twists',        help: 'Twists that change how the season plays out.',
-        emptyNote: 'Golden Balut needs a Top 4 or Lip Sync For The Crown finale.' }
+        alwaysShow: true, emptyNote: 'No twists are available with this format.' }
     ],
     choices: [
       { id: 'riggory',      label: 'User Riggory', note: 'Choose the outcome of each episode if you want to' },
       { id: 'talentshow',   label: 'Talent Show',        note: 'Needs 10+ queens', formats: ['regular'], menu: 'challenges' },
-      { id: 'goldenbalut',  label: 'Golden Balut',       note: 'Top 4 / Crown finale only: one queen is guaranteed a finale spot', formats: ['regular'], finales: ['top4', 'crown'], menu: 'twists' },
-      { id: 'congeniality', label: 'Miss Congeniality',  note: 'Awarded to the most robbed queen',        menu: 'finale' },
+      { id: 'goldenbalut',  label: 'Golden Balut',       note: 'One queen is guaranteed a finale spot', blockedNote: 'Must have a Top 4 or Lip Sync For The Crown finale', formats: ['regular'], finales: ['top4', 'crown'], menu: 'twists' },
+      { id: 'congeniality', label: 'Miss Congeniality',  note: 'Awarded to the most congenial queen',        menu: 'finale' },
       { id: 'goldenboot',   label: 'Golden Boot',        note: 'Awarded to the worst look of the season', menu: 'finale' }
     ]
   }

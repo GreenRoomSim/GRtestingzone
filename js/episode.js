@@ -350,17 +350,26 @@ const Episode = (function () {
     return out;
   }
 
-  // Golden Balut: the Drag Council votes, then the winner is revealed.
+  // Golden Balut: twist announcement, the Drag Council votes (a banner on each
+  // returning queen says who she voted for), a coin toss if tied, then the reveal.
   function balutScenes(out, ev) {
     const b = ev.balut;
+    out.push({ id: 'twist', kicker: 'Ladies, ladies, ladies...', title: 'Now it\u2019s time for a twist',
+               big: 'The Golden Balut',
+               text: 'One queen is about to be guaranteed a place in the grand finale.' });
     out.push({ id: 'council', title: 'The Drag Council',
                text: 'The eliminated queens return to vote for who earns the Golden Balut.',
-               groups: [{ items: plain(b.votes.map(function (v) { return v.voter; })) }],
-               recap: b.votes.map(function (v) { return [name(v.voter), 'voted for ' + name(v.vote)]; }) });
+               groups: [{ size: 'compact', items: b.votes.map(function (v) {
+                 const it = item(v.voter);
+                 it.banner = 'VOTED ' + name(v.vote).toUpperCase();
+                 return it;
+               }) }] });
+    if (b.coinToss) {
+      out.push({ id: 'cointoss', kicker: 'The votes are tied', title: 'Coin toss',
+                 coin: { tied: b.coinToss, winner: b.winner } });
+    }
     out.push({ id: 'balut', kicker: 'The Golden Balut',
-               text: b.coinToss
-                 ? 'The votes are tied! A coin is tossed...'
-                 : 'The Drag Council has spoken.',
+               text: b.coinToss ? 'The coin has decided.' : 'The Drag Council has spoken.',
                groups: [{ size: 'mid', items: [item(b.winner, 'GOLDEN BALUT', 'win', 'winner')],
                           text: name(b.winner) + ', you hold the Golden Balut. You are guaranteed a place in the grand finale!' }] });
   }
@@ -664,7 +673,7 @@ const Episode = (function () {
     return node;
   }
 
-  function makeQueenCard(id, fx, team) {
+  function makeQueenCard(id, fx, team, banner) {
     const queen = queenData(id);
     const card = make('div', 'queen-card scene-card' + (fx === 'winner' ? ' is-winner' : '') +
                              (fx === 'glow' ? ' is-glow' : '') + (fx === 'out' ? ' is-out' : '') +
@@ -685,6 +694,11 @@ const Episode = (function () {
     card.appendChild(portrait);
     card.appendChild(label);
     if (id === curBalut) card.appendChild(make('span', 'balut-egg'));
+    if (banner) {
+      const tag = make('span', 'team-badge', banner);
+      tag.style.setProperty('--team', '#ffed00');
+      card.appendChild(tag);
+    }
     if (team !== undefined && team !== null) {
       const badge = make('span', 'team-badge', teamName(team).toUpperCase());
       badge.style.setProperty('--team', TEAMS[team].color);
@@ -737,6 +751,18 @@ const Episode = (function () {
     if (scene.text)   stageBox.appendChild(make('p', 'scene-text', scene.text));
 
     if (scene.chop) drawChop(scene.chop);
+    if (scene.coin) {                       // coin toss: a spinning coin, then who it lands on
+      const wrap = make('div', 'coin-wrap');
+      const coin = make('div', 'coin');
+      coin.appendChild(make('span', 'coin-face', '\u2605'));
+      wrap.appendChild(coin);
+      stageBox.appendChild(wrap);
+      const tied = make('p', 'scene-text', scene.coin.tied.map(name).join('  vs  '));
+      stageBox.appendChild(tied);
+      const result = make('p', 'scene-text scene-late coin-result', 'The coin lands on ' + name(scene.coin.winner) + '!');
+      result.style.setProperty('--d', '3.2s');
+      stageBox.appendChild(result);
+    }
     if (scene.groupPick) drawGroupPick(scene.groupPick);
 
     // Performance categories: one row per category, each row appears as one piece
@@ -767,7 +793,7 @@ const Episode = (function () {
         wrap.style.setProperty('--d', t.toFixed(2) + 's');           // card AND tag read this
         if (scene.together) wrap.style.setProperty('--tag-gap', '0s');
         if (it.fx === 'crown') wrap.appendChild(make('span', 'scene-crown'));
-        wrap.appendChild(makeQueenCard(it.id, it.fx));
+        wrap.appendChild(makeQueenCard(it.id, it.fx, undefined, it.banner));
         if (it.tag) wrap.appendChild(make('span', 'scene-tag ' + (it.tone || ''), it.tag));
         row.appendChild(wrap);
         lastDelay = t;

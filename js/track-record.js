@@ -23,7 +23,7 @@ const TrackRecord = (function () {
   const PLACEMENT_CLASS = {
     WIN: 'p-win', TOP2: 'p-top2', HIGH: 'p-high', SAFE: 'p-safe',
     LOW: 'p-low', BTM2: 'p-btm', BTM3: 'p-btm', ELIM: 'p-elim',
-    BTM1: 'p-btm', RUN: 'p-run', 'SAFE-C': 'p-safe-crit', 'SAFE-B': 'p-safe p-balut',
+    BTM1: 'p-btm', RUN: 'p-run', 'SAFE-C': 'p-safe-crit', 'SAFE-B': 'p-safe',
     WINNER: 'p-winner', 'RUNNER UP': 'p-runner', GUEST: 'p-guest',
     'MISS CON': 'p-miss-con', 'GOLDEN BOOT': 'p-golden-boot'
   };
@@ -195,6 +195,8 @@ const TrackRecord = (function () {
         let cls = placement ? (PLACEMENT_CLASS[placement] || '') : '';
         if (placement === 'ELIM' && log.double === 'sashay') cls += ' p-double-elim';
         if (placement === 'BTM2' && log.double === 'shantay') cls += ' p-double-btm';
+        // Golden Balut: a yellow ring on the cell of the episode she was given it
+        if (placement && season.balut === queen.id && season.balutEp === log.episode) cls += ' p-balut';
         let text = (placement === 'SAFE-C' || placement === 'SAFE-B') ? 'SAFE' : placement;
         // Lip Sync Legacy: the top 2 queen who lost the lip sync still gets a WIN, in the TOP2 colour
         if (season.legacy && placement === 'TOP2') text = 'WIN';
