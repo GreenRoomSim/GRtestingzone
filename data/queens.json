@@ -3148,6 +3148,291 @@
     "image": "paolo_perfección.webp",
     "seasons": ["CA S7", "CA S6"],
     "stats": [9, 8, 9, 8, 6]
+  },
+
+
+
+  {
+    "name": "Precious Paula Nicole",
+    "image": "precious_paula_nicole.webp",
+    "seasons": ["PH S1"],
+    "stats": [7, 7, 7, 7, 7]
+  },
+  {
+    "name": "Marina Summers",
+    "image": "marina_summers.webp",
+    "seasons": ["PH S1"],
+    "stats": [6, 8, 9, 7, 8]
+  },
+  {
+    "name": "Eva Le Queen",
+    "image": "eva_le_queen.webp",
+    "seasons": ["PH S1"],
+    "stats": [8, 7, 6, 8, 7]
+  },
+  {
+    "name": "Xilhouete",
+    "image": "xilhouete.webp",
+    "seasons": ["PH S1"],
+    "stats": [5, 9, 5, 7, 6]
+  },
+  {
+    "name": "Minty Fresh",
+    "image": "minty_fresh.webp",
+    "seasons": ["PH S1"],
+    "stats": [5, 9, 8, 6, 7]
+  },
+  {
+    "name": "Brigiding",
+    "image": "brigiding.webp",
+    "seasons": ["PH S1"],
+    "stats": [6, 6, 8, 6, 7]
+  },
+  {
+    "name": "Viñas DeLuxe",
+    "image": "vinas_deluxe.webp",
+    "seasons": ["PH S1"],
+    "stats": [8, 7, 7, 8, 7]
+  },
+  {
+    "name": "Lady Morgana",
+    "image": "lady_morgana.webp",
+    "seasons": ["PH S1"],
+    "stats": [6, 6, 5, 7, 5]
+  },
+  {
+    "name": "Turing",
+    "image": "turing.webp",
+    "seasons": ["PH S1"],
+    "stats": [6, 5, 8, 7, 7]
+  },
+  {
+    "name": "Gigi Era",
+    "image": "gigi_era.webp",
+    "seasons": ["PH S1"],
+    "stats": [5, 5, 5, 6, 5]
+  },
+  {
+    "name": "Corazon",
+    "image": "corazon.webp",
+    "seasons": ["PH S1"],
+    "stats": [5, 5, 5, 5, 5]
+  },
+  {
+    "name": "Prince",
+    "image": "prince.webp",
+    "seasons": ["PH S1"],
+    "stats": [5, 4, 5, 5, 5]
+  },
+  {
+    "name": "Captivating Katkat",
+    "image": "captivating_katkat.webp",
+    "seasons": ["PH S2"],
+    "stats": [7, 7, 7, 7, 8]
+  },
+  {
+    "name": "Arizona Brandy",
+    "image": "arizona_brandy.webp",
+    "seasons": ["PH S2"],
+    "stats": [8, 7, 8, 8, 8]
+  },
+  {
+    "name": "Bernie",
+    "image": "bernie.webp",
+    "seasons": ["PH S2"],
+    "stats": [8, 7, 7, 8, 8]
+  },
+  {
+    "name": "M1ss Jade So",
+    "image": "m1ss_jade_so.webp",
+    "seasons": ["PH S2"],
+    "stats": [6, 9, 8, 7, 7]
+  },
+  {
+    "name": "Hana Beshie",
+    "image": "hana_beshie.webp",
+    "seasons": ["PH S2"],
+    "stats": [8, 6, 7, 8, 7]
+  },
+  {
+    "name": "ØV Cünt",
+    "image": "v_cunt.webp",
+    "seasons": ["PH S2"],
+    "stats": [6, 7, 8, 6, 8]
+  },
+  {
+    "name": "DeeDee Marié Holliday",
+    "image": "deedee_marie_holliday.webp",
+    "seasons": ["PH S2"],
+    "stats": [7, 6, 6, 8, 6]
+  },
+  {
+    "name": "Matilduh",
+    "image": "matilduh.webp",
+    "seasons": ["PH S2"],
+    "stats": [6, 8, 6, 6, 6]
+  },
+  {
+    "name": "Veruschka Levels",
+    "image": "veruschka_levels.webp",
+    "seasons": ["PH S2"],
+    "stats": [5, 8, 6, 7, 6]
+  },
+  {
+    "name": "Tiny DeLuxe",
+    "image": "tiny_deluxe.webp",
+    "seasons": ["PH S2"],
+    "stats": [6, 6, 7, 6, 7]
+  },
+  {
+    "name": "Astrid Mercury",
+    "image": "astrid_mercury.webp",
+    "seasons": ["PH S2"],
+    "stats": [5, 6, 7, 5, 6]
+  },
+  {
+    "name": "Nicole Pardaux",
+    "image": "nicole_pardaux.webp",
+    "seasons": ["PH S2"],
+    "stats": [6, 6, 6, 6, 5]
+  },
+  {
+    "name": "Maxie",
+    "image": "maxie.webp",
+    "seasons": ["PH S3"],
+    "stats": [7, 7, 9, 8, 9]
+  },
+  {
+    "name": "Khianna",
+    "image": "khianna.webp",
+    "seasons": ["PH S3"],
+    "stats": [6, 6, 9, 6, 9]
+  },
+  {
+    "name": "Angel",
+    "image": "angel.webp",
+    "seasons": ["PH S3"],
+    "stats": [6, 6, 8, 7, 8]
+  },
+  {
+    "name": "Tita Baby",
+    "image": "tita_baby.webp",
+    "seasons": ["PH S3"],
+    "stats": [8, 5, 6, 8, 7]
+  },
+  {
+    "name": "Zymba Ding",
+    "image": "zymba_ding.webp",
+    "seasons": ["PH S3"],
+    "stats": [6, 6, 8, 5, 8]
+  },
+  {
+    "name": "Myx Chanel",
+    "image": "myx_chanel.webp",
+    "seasons": ["PH S3"],
+    "stats": [6, 8, 6, 7, 6]
+  },
+  {
+    "name": "Popstar Bench",
+    "image": "popstar_bench.webp",
+    "seasons": ["PH S3"],
+    "stats": [7, 5, 8, 7, 8]
+  },
+  {
+    "name": "John Fedellaga",
+    "image": "john_fedellaga.webp",
+    "seasons": ["PH S3"],
+    "stats": [7, 5, 6, 8, 6]
+  },
+  {
+    "name": "J Quinn",
+    "image": "j_quinn.webp",
+    "seasons": ["PH S3"],
+    "stats": [5, 6, 6, 6, 6]
+  },
+  {
+    "name": "Yudipota",
+    "image": "yudipota.webp",
+    "seasons": ["PH S3"],
+    "stats": [6, 6, 7, 6, 6]
+  },
+  {
+    "name": "Versex",
+    "image": "versex.webp",
+    "seasons": ["PH S3"],
+    "stats": [6, 8, 6, 7, 5]
+  },
+  {
+    "name": "Katana",
+    "image": "katana.webp",
+    "seasons": ["PH S4"],
+    "stats": [6, 6, 8, 6, 9]
+  },
+  {
+    "name": "Maureen Biology",
+    "image": "maureen_biology.webp",
+    "seasons": ["PH S4"],
+    "stats": [8, 8, 7, 8, 8]
+  },
+  {
+    "name": "Manza",
+    "image": "manza.webp",
+    "seasons": ["PH S4"],
+    "stats": [6, 7, 7, 6, 8]
+  },
+  {
+    "name": "Valeria",
+    "image": "valeria.webp",
+    "seasons": ["PH S4"],
+    "stats": [7, 8, 7, 7, 7]
+  },
+  {
+    "name": "Taylor Sheesh",
+    "image": "taylor_sheesh.webp",
+    "seasons": ["PH S4"],
+    "stats": [8, 6, 8, 8, 8]
+  },
+  {
+    "name": "Merckz",
+    "image": "merckz.webp",
+    "seasons": ["PH S4"],
+    "stats": [6, 8, 7, 6, 7]
+  },
+  {
+    "name": "Andy Crocker",
+    "image": "andy_crocker.webp",
+    "seasons": ["PH S4"],
+    "stats": [6, 5, 6, 7, 7]
+  },
+  {
+    "name": "Bhorj Gum",
+    "image": "bhorj_gum.webp",
+    "seasons": ["PH S4"],
+    "stats": [6, 7, 6, 6, 7]
+  },
+  {
+    "name": "Bombalicious Eklaver",
+    "image": "bombalicious_eklaver.webp",
+    "seasons": ["PH S4"],
+    "stats": [8, 6, 6, 8, 6]
+  },
+  {
+    "name": "Ghulli Ghush",
+    "image": "ghulli_ghush.webp",
+    "seasons": ["PH S4"],
+    "stats": [6, 6, 6, 6, 6]
+  },
+  {
+    "name": "Dixxxy Decoy",
+    "image": "dixxxy_decoy.webp",
+    "seasons": ["PH S4"],
+    "stats": [5, 7, 6, 5, 6]
+  },
+  {
+    "name": "Misua",
+    "image": "misua.webp",
+    "seasons": ["PH S4"],
+    "stats": [5, 5, 5, 5, 5]
   }
 ]
 }
