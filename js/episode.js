@@ -46,6 +46,7 @@ const Episode = (function () {
   let sceneIndex = 0;       // how many scenes of this episode have been shown
   let currentLog = null;    // the episode log being played (for the dev panel)
   let devPanel = null;
+  let curBalut = null;      // id of the Golden Balut holder to badge on cards in the scene being drawn
 
   // Riggory (only when the "User Riggory" extra is switched on in Setup)
   let rigOn = false;        // is riggory on for this season?
@@ -349,7 +350,23 @@ const Episode = (function () {
     return out;
   }
 
+  // Golden Balut: the Drag Council votes, then the winner is revealed.
+  function balutScenes(out, ev) {
+    const b = ev.balut;
+    out.push({ id: 'council', title: 'The Drag Council',
+               text: 'The eliminated queens return to vote for who earns the Golden Balut.',
+               groups: [{ items: plain(b.votes.map(function (v) { return v.voter; })) }],
+               recap: b.votes.map(function (v) { return [name(v.voter), 'voted for ' + name(v.vote)]; }) });
+    out.push({ id: 'balut', kicker: 'The Golden Balut',
+               text: b.coinToss
+                 ? 'The votes are tied! A coin is tossed...'
+                 : 'The Drag Council has spoken.',
+               groups: [{ size: 'mid', items: [item(b.winner, 'GOLDEN BALUT', 'win', 'winner')],
+                          text: name(b.winner) + ', you hold the Golden Balut. You are guaranteed a place in the grand finale!' }] });
+  }
+
   function regularTopsBottoms(out, log, ev) {
+    if (ev.balut) balutScenes(out, ev);
     if (ev.safe.queens.length) {
       out.push({ id: 'safe', title: 'Safe',
                  text: 'These queens are safe and head to Untucked.',
@@ -379,6 +396,13 @@ const Episode = (function () {
 
     // Bottom results: the safe LOW queen on top, the bottom 2 underneath
     const btmGroups = [];
+    if (r.balutSaved) {
+      btmGroups.push({
+        size: 'mid',
+        items: [item(r.balutSaved, 'SAFE', 'safe')],
+        text: name(r.balutSaved) + ', the Golden Balut keeps you safe.'
+      });
+    }
     if (r.low) {
       btmGroups.push({
         size: 'mid',
@@ -619,6 +643,15 @@ const Episode = (function () {
 
     regularTopsBottoms(out, log, ev);
     lipsyncTail(out, ev);
+    // Golden Balut: the holder's card shows a gold egg from the vote onward
+    const holder = ev.balut ? ev.balut.winner : (season && season.balut);
+    if (holder) {
+      let after = !ev.balut;                       // a later episode: the egg shows all episode
+      out.forEach(function (sc) {
+        if (sc.id === 'balut') after = true;
+        if (after) sc.balutId = holder;
+      });
+    }
     return out;
   }
 
@@ -651,6 +684,7 @@ const Episode = (function () {
 
     card.appendChild(portrait);
     card.appendChild(label);
+    if (id === curBalut) card.appendChild(make('span', 'balut-egg'));
     if (team !== undefined && team !== null) {
       const badge = make('span', 'team-badge', teamName(team).toUpperCase());
       badge.style.setProperty('--team', TEAMS[team].color);
@@ -695,6 +729,7 @@ const Episode = (function () {
   }
 
   function drawScene(scene) {
+    curBalut = scene.balutId || null;
     stageBox.textContent = '';
     if (scene.kicker) stageBox.appendChild(make('p', 'scene-kicker', scene.kicker));
     if (scene.title)  stageBox.appendChild(make('h3', 'scene-title', scene.title));

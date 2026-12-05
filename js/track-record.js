@@ -23,7 +23,7 @@ const TrackRecord = (function () {
   const PLACEMENT_CLASS = {
     WIN: 'p-win', TOP2: 'p-top2', HIGH: 'p-high', SAFE: 'p-safe',
     LOW: 'p-low', BTM2: 'p-btm', BTM3: 'p-btm', ELIM: 'p-elim',
-    BTM1: 'p-btm', RUN: 'p-run', 'SAFE-C': 'p-safe-crit',
+    BTM1: 'p-btm', RUN: 'p-run', 'SAFE-C': 'p-safe-crit', 'SAFE-B': 'p-safe p-balut',
     WINNER: 'p-winner', 'RUNNER UP': 'p-runner', GUEST: 'p-guest',
     'MISS CON': 'p-miss-con', 'GOLDEN BOOT': 'p-golden-boot'
   };
@@ -56,7 +56,7 @@ const TrackRecord = (function () {
   }
 
   // Best to worst, used to order the rows
-  const PLACEMENT_ORDER = ['WIN', 'TOP2', 'HIGH', 'SAFE', 'SAFE-C', 'BTM1', 'RUN', 'LOW', 'BTM3', 'BTM2', 'ELIM'];
+  const PLACEMENT_ORDER = ['WIN', 'TOP2', 'HIGH', 'SAFE', 'SAFE-B', 'SAFE-C', 'BTM1', 'RUN', 'LOW', 'BTM3', 'BTM2', 'ELIM'];
   function placementRank(p) {
     const i = PLACEMENT_ORDER.indexOf(p);
     return i === -1 ? PLACEMENT_ORDER.length : i;
@@ -195,7 +195,7 @@ const TrackRecord = (function () {
         let cls = placement ? (PLACEMENT_CLASS[placement] || '') : '';
         if (placement === 'ELIM' && log.double === 'sashay') cls += ' p-double-elim';
         if (placement === 'BTM2' && log.double === 'shantay') cls += ' p-double-btm';
-        let text = placement === 'SAFE-C' ? 'SAFE' : placement;
+        let text = (placement === 'SAFE-C' || placement === 'SAFE-B') ? 'SAFE' : placement;
         // Lip Sync Legacy: the top 2 queen who lost the lip sync still gets a WIN, in the TOP2 colour
         if (season.legacy && placement === 'TOP2') text = 'WIN';
         row.appendChild(placement

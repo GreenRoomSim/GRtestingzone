@@ -255,6 +255,13 @@ const GRX_CONFIG = {
     goldenBoot:   { id: 'goldenboot', lookRoll: 2 }
   },
 
+  /* GOLDEN BALUT twist (Extras > Twists). Top 4 / Lip Sync For The Crown finales
+     only. When atQueens queens are left, the eliminated queens return as the
+     Drag Council and each votes at random for one queen. A tie is a coin toss.
+     The winner can't be LOW or BTM that week (she is shown as SAFE with a gold
+     ring) and can't be cut in a Top 4 finale: she is guaranteed a finale spot. */
+  goldenBalut: { id: 'goldenbalut', atQueens: 5, finales: ['top4', 'crown'] },
+
   finale: {
     /* WINNER (Top 3 / Top 4 finale): the finalist with the best TRACK RECORD
        wins with this chance. The rest of the chance is shared between the

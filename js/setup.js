@@ -187,11 +187,17 @@ const Setup = (function () {
     return section;
   }
 
+  // Is this choice available with the current format and finale?
+  function isAvailable(c) {
+    return (!c.formats || c.formats.indexOf(state.format) !== -1) &&
+           (!c.finales || c.finales.indexOf(state.finale) !== -1);
+  }
+
   function refreshMenus() {
     container.querySelectorAll('.menu-btn').forEach(function (btn) {
       const group = findGroup(btn.dataset.group);
       const available = group.choices.filter(function (c) {
-        return c.menu === btn.dataset.menu && (!c.formats || c.formats.indexOf(state.format) !== -1);
+        return c.menu === btn.dataset.menu && isAvailable(c);
       });
       const on = available.filter(function (c) { return state[group.id].indexOf(c.id) !== -1; }).length;
       const badge = btn.querySelector('.menu-badge');
@@ -274,9 +280,7 @@ const Setup = (function () {
   function applyAvailability() {
     SETUP_OPTIONS.forEach(function (group) {
       if (group.id === 'format') return;
-      const allowed = group.choices.filter(function (c) {
-        return !c.formats || c.formats.indexOf(state.format) !== -1;
-      });
+      const allowed = group.choices.filter(isAvailable);
       group.choices.forEach(function (c) {
         const input = container.querySelector('input[name="' + group.id + '"][value="' + c.id + '"]');
         const opt = input && input.closest('.opt');
@@ -290,6 +294,7 @@ const Setup = (function () {
       }
     });
     syncInputs();
+    refreshMenus();
   }
 
   // Runs whenever any radio button or checkbox changes
@@ -307,6 +312,8 @@ const Setup = (function () {
       state[group.id] = input.value;
     }
     if (group.id === 'format') { applyForces(); applyAvailability(); }
+    else if (group.id === 'finale') applyAvailability();
+    else refreshMenus();
   }
 
   // A copy of the current settings (changing the copy changes nothing)

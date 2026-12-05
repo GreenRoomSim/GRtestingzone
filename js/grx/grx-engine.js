@@ -91,6 +91,7 @@ const GRX = (function () {
       premiere: null,                       // set just below (a Talent Show premiere replaces it)
       splitGroups: null,                    // split premiere: [[ids ep 1], [ids ep 2]]
       btm2Cap: btm2CapFor(queens.length),   // BTM2 appearances that get a queen sent home
+      balut: null,                          // id of the Golden Balut holder (guaranteed a finale spot)
       lastWinner: null,                     // id of last episode's winner
       runwayHistory: [],      // theme ids used so far
       songHistory: [],        // lip sync song ids used so far
@@ -479,7 +480,32 @@ const GRX = (function () {
     return prepareRegular(state, active, ranked, n, shape, events);
   }
 
+  // GOLDEN BALUT: the Drag Council (every eliminated queen) votes at random.
+  // Ties are a coin toss. Returns the event, or null if the twist doesn't apply.
+  function runBalutVote(state, active, n) {
+    const B = C.goldenBalut;
+    const on = B && (state.settings.extras || []).indexOf(B.id) !== -1 &&
+               B.finales.indexOf(state.settings.finale) !== -1;
+    if (!on || state.balut || n !== B.atQueens || state.legacy) return null;
+    const voters = state.queens.filter(function (q) { return q.status === 'eliminated'; });
+    if (!voters.length) return null;
+    const tally = {};
+    active.forEach(function (q) { tally[q.id] = 0; });
+    const votes = voters.map(function (v) {
+      const pick = active[Math.floor(state.rng() * active.length)];
+      tally[pick.id]++;
+      return { voter: v.id, vote: pick.id };
+    });
+    const max = Math.max.apply(null, Object.keys(tally).map(function (k) { return tally[k]; }));
+    const tied = Object.keys(tally).filter(function (k) { return tally[k] === max; });
+    const winner = tied[Math.floor(state.rng() * tied.length)];
+    state.balut = winner;
+    return { type: 'balut', votes: votes, tally: tally, winner: winner, coinToss: tied.length > 1 ? tied : null };
+  }
+
   function prepareRegular(state, active, ranked, n, shape, events) {
+    const balutEv = runBalutVote(state, active, n);
+    if (balutEv) events.push(balutEv);
     // Regular episode: decide the placements
     const tops = ranked.slice(0, shape.top);
     // Repeat winners: last week's winner is less likely to win again. She is
@@ -490,8 +516,18 @@ const GRX = (function () {
     }
     const bottoms = ranked.slice(n - shape.bottom);
     const safe = ranked.slice(shape.top, n - shape.bottom);
-    const low = shape.bottom === 3 ? bottoms[0] : null;      // best of the bottom is called safe
-    const btm2 = bottoms.filter(function (q) { return q !== low; });
+    let low = shape.bottom === 3 ? bottoms[0] : null;      // best of the bottom is called safe
+    let btm2 = bottoms.filter(function (q) { return q !== low; });
+
+    // Golden Balut: the holder can't be LOW or BTM. She is SAFE; the other two
+    // bottom queens are the BTM2.
+    let balutSaved = null;
+    const holder = bottoms.find(function (q) { return q.id === state.balut; });
+    if (holder) {
+      balutSaved = holder.id;
+      btm2 = bottoms.filter(function (q) { return q !== holder; });
+      low = null;
+    }
 
     // Lip sync for your life
     const ls = btm2.map(function (q) {
@@ -525,7 +561,7 @@ const GRX = (function () {
 
     return { kind: 'regular', double: double, canDoubleSashay: canDoubleSashay, events: events, active: active, n: n,
              tops: tops,           // [0] = winner, the rest HIGH
-             safe: safe, low: low, btm2: btm2, bottoms: bottoms,
+             safe: safe, low: low, btm2: btm2, bottoms: bottoms, balutSaved: balutSaved,
              stay: stay, out: out, forcedByCap: forcedByCap, song: song };
   }
 
@@ -595,7 +631,7 @@ const GRX = (function () {
       { type: 'safe', queens: ids(d.safe) },
       { type: 'critiques', tops: ids(d.tops), bottoms: ids(d.bottoms) },
       { type: 'results', win: d.tops[0].id, high: ids(d.tops.slice(1)),
-        low: d.low ? d.low.id : null, btm2: ids(d.btm2) },
+        low: d.low ? d.low.id : null, btm2: ids(d.btm2), balutSaved: d.balutSaved || null },
       { type: 'lipsync', queens: ids(d.btm2), stay: d.stay.id, double: d.double || null,
         forcedByCap: d.double ? false : d.forcedByCap,
         song: d.song ? { id: d.song.id, title: d.song.title, artist: d.song.artist } : null },
@@ -693,6 +729,7 @@ const GRX = (function () {
     d.safe.forEach(function (q) { placement[q.id] = 'SAFE'; });
     d.tops.forEach(function (q, i) { placement[q.id] = i === 0 ? 'WIN' : 'HIGH'; });
     d.bottoms.forEach(function (q) { placement[q.id] = q === d.low ? 'LOW' : 'BTM2'; });
+    if (d.balutSaved) placement[d.balutSaved] = 'SAFE-B';     // Golden Balut: SAFE with a gold ring
     const events = d.events.concat(resultEvents(d));
 
     // Update records
@@ -1075,7 +1112,8 @@ const GRX = (function () {
     let cut = null;
     let contenders = entries;
     if (cuts > 0 && entries.length > 3) {
-      cut = entries.slice().sort(function (a, b) { return a.resume - b.resume; })[0].q;
+      cut = entries.filter(function (e) { return e.q.id !== state.balut; })
+                   .sort(function (a, b) { return a.resume - b.resume; })[0].q;
       contenders = entries.filter(function (e) { return e.q !== cut; });
     }
     const finalists = contenders.map(function (e) { return e.q; });
@@ -1149,7 +1187,7 @@ const GRX = (function () {
       return { cut: [], ls1: f.matches[0].queens.slice(), ls2: f.matches[1].queens.slice(),
                win: f.matches[2].queens.slice() };
     }
-    return { cut: f.cut ? f.entrants.slice() : [], win: f.finalists.slice() };
+    return { cut: f.cut ? f.entrants.filter(function (id) { return id !== state.balut; }) : [], win: f.finalists.slice() };
   }
 
   // Lip Sync For The Crown: edits = { ls1: id, ls2: id, win: id }
