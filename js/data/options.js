@@ -101,7 +101,8 @@ const SETUP_OPTIONS = [
     menus: [
       { id: 'challenges', label: 'Challenges',    help: 'Special challenges you can switch on.' },
       { id: 'finale',     label: 'Finale extras', help: 'Awards handed out at the finale.' },
-      { id: 'twists',     label: 'Twists',        help: 'Twists that change how the season plays out.' }
+      { id: 'twists',     label: 'Twists',        help: 'Twists that change how the season plays out.',
+        emptyNote: 'Golden Balut needs a Top 4 or Lip Sync For The Crown finale.' }
     ],
     choices: [
       { id: 'riggory',      label: 'User Riggory', note: 'Choose the outcome of each episode if you want to' },
