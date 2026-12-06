@@ -155,14 +155,22 @@ const GRX = (function () {
     const hist = state.challengeHistory;
     const first = state.episode === 1;
     const p = seasonProgress(state);
+    const last = activeQueens(state).length === state.finaleAt + 1;      // the last episode before the finale
+    // slots: { first: w, last: w } = only in the first and/or last episode, w = how likely (1 = normal)
+    const slotW = function (c) { return c.slots ? (first ? c.slots.first : last ? c.slots.last : 0) || 0 : 1; };
     // 'once' challenges (staples) that have already happened are out for good
-    const available = C.challenges.filter(function (c) { return !c.special && !(c.once && hist.indexOf(c.id) !== -1) && (!c.groups || allowGroups); });
+    const available = C.challenges.filter(function (c) { return !c.special && !(c.once && hist.indexOf(c.id) !== -1) && (!c.groups || allowGroups) && slotW(c) > 0; });
     const byId = function (id) { return C.challenges.find(function (c) { return c.id === id; }); };
 
     // Episode 1: a 'first episode only' challenge (Talent Show) is picked
     if (first) {
-      const openers = available.filter(function (c) { return c.firstEpisode === 'only' || (C.openers || []).indexOf(c.id) !== -1; });
-      if (openers.length) return openers[Math.floor(state.rng() * openers.length)];
+      const openers = available.filter(function (c) { return c.firstEpisode === 'only' || (C.openers || []).indexOf(c.id) !== -1 || (c.slots && c.slots.first); });
+      if (openers.length) {
+        const ow = openers.map(function (c) { return c.slots ? slotW(c) : 1; });
+        let r = state.rng() * ow.reduce(function (a, b) { return a + b; }, 0);
+        for (let i = 0; i < openers.length; i++) { r -= ow[i]; if (r < 0) return openers[i]; }
+        return openers[openers.length - 1];
+      }
     }
 
     const firstOk = function (c) {
@@ -183,10 +191,11 @@ const GRX = (function () {
     const lastCat = hist.length > 0 && byId(hist[hist.length - 1]) ? byId(hist[hist.length - 1]).category : null;
     const gapCat  = hist.length > 1 && byId(hist[hist.length - 2]) ? byId(hist[hist.length - 2]).category : null;
     const weights = pool.map(function (c) {
-      if (!c.category) return 1;
-      if (c.category === lastCat) return C.categoryRepeatWeight;
-      if (c.category === gapCat) return C.categoryGapWeight;
-      return 1;
+      const slot = c.slots ? slotW(c) : 1;
+      if (!c.category) return slot;
+      if (c.category === lastCat) return C.categoryRepeatWeight * slot;
+      if (c.category === gapCat) return C.categoryGapWeight * slot;
+      return slot;
     });
     let roll = state.rng() * weights.reduce(function (a, b) { return a + b; }, 0);
     for (let i = 0; i < pool.length; i++) {

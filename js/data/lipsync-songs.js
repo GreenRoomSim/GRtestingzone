@@ -66,5 +66,17 @@ const LIPSYNC_SONGS = [
   { id: 'groove-is-in-the-heart', title: 'Groove Is in the Heart', artist: 'Deee-Lite' },
   { id: 'call-me', title: 'Call Me', artist: 'Blondie' },
   { id: 'i-m-every-woman', title: 'I\u2019m Every Woman', artist: 'Chaka Khan' },
-  { id: 'dangerous-woman', title: 'Dangerous Woman', artist: 'Ariana Grande' }
+  { id: 'dangerous-woman', title: 'Dangerous Woman', artist: 'Ariana Grande' },
+  { id: 'tala', title: 'Tala', artist: 'Sarah Geronimo' },
+  { id: 'im-feeling-sexy-tonight', title: "I'm Feeling Sexy Tonight", artist: 'Chona Cruz' },
+  { id: 'glamazon', title: 'Glamazon', artist: 'RuPaul' },
+  { id: 'shine', title: 'Shine', artist: 'Regine Velasquez' },
+  { id: 'ate-sandali', title: 'Ate Sandali', artist: 'Maris Racal' },
+  { id: 'amakabogera', title: 'AMAKABOGERA', artist: 'Maymay Entrata' },
+  { id: 'born-naked', title: 'Born Naked', artist: 'RuPaul' },
+  { id: 'dyosa', title: 'Dyosa', artist: 'Yumi Lacsamana' },
+  { id: 'youll-always-be-my-number-one', title: "You'll Always Be My Number One", artist: 'Vernie Varga' },
+  { id: 'sissy-that-walk', title: 'Sissy That Walk', artist: 'RuPaul' },
+  { id: 'call-me-mother', title: 'Call Me Mother', artist: 'RuPaul' },
+  { id: 'sirena', title: 'Sirena', artist: 'Gloc-9 ft. Ebe Dancel' }
 ];
