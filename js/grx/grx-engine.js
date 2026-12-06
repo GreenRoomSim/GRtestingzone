@@ -580,7 +580,7 @@ const GRX = (function () {
       if (d.mode === 'individual') return [head].concat(resultEvents(Object.assign({}, d, { kind: 'regular' })));
       const sg = d.song ? { id: d.song.id, title: d.song.title, artist: d.song.artist } : null;
       return [head,
-        { type: 'results', teams: true, win: d.winner.id, high: ids(d.highs), low: ids(d.lows), btm2: ids(d.btm2) },
+        { type: 'results', teams: true, win: d.winner.id, high: ids(d.highs), safe: ids(d.safes || []), low: ids(d.lows), btm2: ids(d.btm2) },
         { type: 'lipsync', queens: ids(d.btm2), stay: d.stay.id, double: d.double || null,
           forcedByCap: d.double ? false : d.forcedByCap, song: sg },
         { type: 'elimination', double: d.double || null,
@@ -651,6 +651,7 @@ const GRX = (function () {
       const idsG = function (list) { return list.map(function (q) { return q.id; }); };
       const placement = {};
       d.highs.forEach(function (q) { placement[q.id] = 'HIGH'; });
+      (d.safes || []).forEach(function (q) { placement[q.id] = 'SAFE'; });
       d.lows.forEach(function (q) { placement[q.id] = 'LOW'; });
       d.btm2.forEach(function (q) { placement[q.id] = 'BTM2'; });
       placement[d.winner.id] = 'WIN';
@@ -957,10 +958,14 @@ const GRX = (function () {
       const t = win[0]; win[0] = win[1]; win[1] = t;
     }
     const btm2 = lose.slice(-2);
-    const lows = lose.slice(0, lose.length - 2);
+    // Losing team of 5+: one LOW and the BTM2, everyone better is SAFE (declared first).
+    // A team of 4 or fewer: everyone not in the BTM2 is LOW.
+    const nSafe = lose.length >= 5 ? lose.length - 3 : 0;
+    const safes = lose.slice(0, nSafe);
+    const lows = lose.slice(nSafe, lose.length - 2);
     const dec = decideBtm2(state, btm2, d.n, C.doubleShantayChance, C.doubleSashayChance);
     const song = pickFresh(state, typeof LIPSYNC_SONGS !== 'undefined' ? LIPSYNC_SONGS : [], state.songHistory);
-    return Object.assign(base, { mode: 'teams', winIdx: winIdx, winTeam: win, loseTeam: lose, winner: win[0],
+    return Object.assign(base, { mode: 'teams', winIdx: winIdx, winTeam: win, loseTeam: lose, safes: safes, winner: win[0],
       highs: win.slice(1), lows: lows, btm2: btm2, stay: dec.stay, out: dec.out, forcedByCap: dec.forcedByCap,
       double: dec.double, canDoubleSashay: dec.canDoubleSashay, song: song });
   }

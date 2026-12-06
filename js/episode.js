@@ -536,6 +536,8 @@ const Episode = (function () {
     out.push({ id: 'gg-winner', kicker: 'The top queens', together: true, groups: topGroups });
     // 9. Losing team: lows + BTM2
     const btmGroups = [];
+    if (r.safe && r.safe.length) btmGroups.push({ size: 'compact', items: r.safe.map(function (id) { return item(id, 'SAFE', 'safe'); }),
+                                       text: 'You were on the losing team, but you did enough this week. You are safe.' });
     if (r.low.length) btmGroups.push({ size: 'compact', items: r.low.map(function (id) { return item(id, 'LOW', 'low'); }),
                                        text: 'You were on the losing team, but you are... safe.' });
     btmGroups.push({ size: 'compact', items: r.btm2.map(function (id) { return item(id, 'BTM2', 'btm'); }),
@@ -979,23 +981,8 @@ const Episode = (function () {
     }
     out.push({ id: 'finale-winner', kicker: 'Your winner', confetti: true, groups: winGroups });
 
-    // 7. Recap + track record
-    const mostOf = function (key) {
-      const max = Math.max.apply(null, queens.map(function (q) { return q[key]; }));
-      if (max === 0) return 'Nobody';
-      return queens.filter(function (q) { return q[key] === max; })
-                   .map(function (q) { return q.name; }).join(', ') + ' (' + max + ')';
-    };
-    out.push({ id: 'recap', kicker: 'Season recap', title: name(winner) + ' wins!',
-               recap: [
-                 ['Winner', name(winner)],
-                 ['Runner' + (fin.runnersUp.length === 1 ? '-up' : 's-up'), names(fin.runnersUp)],
-                 ['Most challenge wins', mostOf('wins')],
-                 ['Most bottom 2s', mostOf('lipSyncs')],
-                 ['First out', name(season.eliminated[0].id)],
-                 ['Episodes', String(season.episodes.length + 1)]
-               ],
-               track: true });
+    // 7. Winner title + track record straight underneath
+    out.push({ id: 'recap', title: name(winner) + ' wins!', track: true });
     return out;
   }
 
