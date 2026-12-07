@@ -251,7 +251,7 @@ const GRX_CONFIG = {
   /* FINALE AWARDS (Extras on the setup screen, off by default). Given to queens
      who are NOT in the finale; they replace GUEST on the track record. One
      award per queen. Miss Congeniality is picked first, then the Golden Boot.
-       congeniality: the MOST ROBBED queen = the best season record among the
+       congeniality: the MOST CONGENIAL queen = the best season record among the
                      eliminated queens (points below per placement), or with
                      randomChance a random eligible queen instead.
        goldenBoot:   the WORST LOOK = lowest design stat + a random roll. */

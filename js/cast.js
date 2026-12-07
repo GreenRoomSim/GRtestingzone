@@ -388,6 +388,7 @@ const Cast = (function () {
     randomBtn.disabled = full || QUEENS.length === 0;
     clearBtn.disabled = castIds.length === 0;
     continueBtn.disabled = castIds.length < CAST_MIN;
+    if (typeof Setup !== 'undefined' && Setup.setCastSize) Setup.setCastSize(castIds.length);   // greys out extras that need a bigger cast
     syncSeasonCards();
   }
 

@@ -21,7 +21,8 @@ const Setup = (function () {
 
   /* ---------- 1. Elements and state ---------- */
   const container = document.getElementById('settings');
-  const state = {};     // group id -> chosen id (single) or array of ids (multi)
+  const state = {};
+  let castSize = 0;     // how many queens are in the cast (set by Cast via Setup.setCastSize)     // group id -> chosen id (single) or array of ids (multi)
 
 
   /* ---------- 2. Building the panel ---------- */
@@ -202,16 +203,20 @@ const Setup = (function () {
     return !c.finales || c.finales.indexOf(state.finale) !== -1;
   }
 
+  function castOk(c) { return !c.minCast || castSize >= c.minCast; }
+
+  // Greys out choices whose finale or cast-size requirement isn't met
   function applyFinaleLocks() {
     SETUP_OPTIONS.forEach(function (group) {
       group.choices.forEach(function (c) {
-        if (!c.finales) return;
+        if (!c.finales && !c.minCast) return;
         const input = container.querySelector('input[name="' + group.id + '"][value="' + c.id + '"]');
         const opt = input && input.closest('.opt');
         if (!opt) return;
-        const blocked = !finaleOk(c);
+        const blocked = !finaleOk(c) || !castOk(c);
         if (blocked) {
           if (group.type === 'multi') state[group.id] = state[group.id].filter(function (id) { return id !== c.id; });
+          else if (state[group.id] === c.id) state[group.id] = group.default;      // back to the default pick
           input.checked = false;
           input.disabled = true;
           input.dataset.finaleLock = '1';
@@ -220,8 +225,17 @@ const Setup = (function () {
           delete input.dataset.finaleLock;
         }
         opt.classList.toggle('opt--disabled', blocked);
-        const note = opt.querySelector('.opt-note');
-        if (note) note.textContent = blocked && c.blockedNote ? c.blockedNote : (c.note || '');
+        const text = !blocked ? (c.note || '') : ((!finaleOk(c) ? c.blockedNote : c.castNote) || c.note || '');
+        let note = opt.querySelector('.opt-note');
+        if (!note && blocked && text) {                        // choices with no note get one while blocked
+          note = make('span', 'opt-note');
+          note.dataset.added = '1';
+          opt.querySelector('.opt-text').appendChild(note);
+        }
+        if (note) {
+          if (note.dataset.added && !blocked) note.remove();
+          else note.textContent = text;
+        }
       });
     });
   }
@@ -377,6 +391,14 @@ const Setup = (function () {
     container.addEventListener('change', onChange);
   }
 
-  return { init: init, get: get };
+  // Called by the cast screen whenever the cast changes
+  function setCastSize(n) {
+    castSize = n;
+    applyFinaleLocks();       // grey out what the cast is too small for (a picked one goes back to its default)
+    applyForces();            // a format dropped back to Regular puts the player's other picks back
+    applyAvailability();
+  }
+
+  return { init: init, get: get, setCastSize: setCastSize };
 
 })();

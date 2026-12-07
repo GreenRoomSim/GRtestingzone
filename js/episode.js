@@ -1534,29 +1534,6 @@ const Episode = (function () {
     document.getElementById('settings').addEventListener('change', hideError);
 
     continueBtn.addEventListener('click', function () {
-      // Some settings need a minimum cast size
-      const settings = Setup.get();
-      const rule = GRX_CONFIG.premieres && GRX_CONFIG.premieres[settings.premiere];
-      const cast = Cast.getQueens().length;
-      if (rule && rule.minCast && cast < rule.minCast) {
-        showError('You must have at least ' + rule.minCast + ' queens in your cast to use the Split Premiere. ' +
-                  'You have ' + cast + '. Add more queens or pick a different premiere.');
-        return;
-      }
-      // Lip Sync Legacy needs a minimum cast too
-      const LG = GRX_CONFIG.legacy;
-      if (settings.format === 'lipsync-legacy' && LG && LG.minCast && cast < LG.minCast) {
-        showError('You must have at least ' + LG.minCast + ' queens in your cast to use Lip Sync Legacy. ' +
-                  'You have ' + cast + '. Add more queens or pick a different format.');
-        return;
-      }
-      // The Talent Show extra needs a minimum cast too
-      const X = GRX_CONFIG.talentShowExtra;
-      if (X && (settings.extras || []).indexOf(X.id) !== -1 && cast < X.minCast) {
-        showError('You must have at least ' + X.minCast + ' queens in your cast to use the Talent Show extra. ' +
-                  'You have ' + cast + '. Add more queens or switch the Talent Show off.');
-        return;
-      }
       hideError();
       start();
       Nav.go('episode');

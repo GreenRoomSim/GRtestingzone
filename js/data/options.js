@@ -34,6 +34,11 @@
    (finale ids). It stays visible but greyed out (showing blockedNote) and is dropped
    if picked when another finale is chosen. Menus with alwaysShow: true never hide.
 
+   A choice can need a minimum cast: add  minCast: 10,  castNote: 'text'. It stays
+   visible but greyed out (showing castNote) until the cast has that many queens.
+   (Keep minCast in step with GRX_CONFIG in grx-config.js: legacy.minCast,
+   premieres.split.minCast, talentShowExtra.minCast.)
+
    A choice can be locked while it is in development: add  locked: true  to it.
    It shows blurred with a lock icon, and clicking it opens a "coming soon"
    popup instead of selecting it. Delete the line to unlock it.
@@ -61,7 +66,7 @@ const SETUP_OPTIONS = [
     default: 'regular',
     choices: [
       { id: 'regular',          label: 'Regular' },
-      { id: 'lipsync-legacy',   label: 'Lip Sync Legacy' },
+      { id: 'lipsync-legacy',   label: 'Lip Sync Legacy', minCast: 10, castNote: 'Needs 10+ queens in your cast' },
       { id: 'lipsync-assassin', label: 'Lip Sync Assassin', locked: true }
     ]
   },
@@ -75,7 +80,7 @@ const SETUP_OPTIONS = [
     choices: [
       { id: 'regular',          label: 'Regular Premiere' },
       { id: 'top2',             label: 'Top 2 Premiere',  formats: ['regular'] },
-      { id: 'split',            label: 'Split Premiere',  formats: ['regular'] },
+      { id: 'split',            label: 'Split Premiere',  minCast: 12, castNote: 'Needs 12+ queens in your cast', formats: ['regular'] },
       { id: 'nonelim',          label: 'Non Elimination Premiere', formats: ['lipsync-legacy'] }
     ]
   },
@@ -107,7 +112,7 @@ const SETUP_OPTIONS = [
     ],
     choices: [
       { id: 'riggory',      label: 'User Riggory', note: 'Choose the outcome of each episode if you want to' },
-      { id: 'talentshow',   label: 'Talent Show',        note: 'Needs 10+ queens', formats: ['regular'], menu: 'challenges' },
+      { id: 'talentshow',   label: 'Talent Show',        note: 'Needs 10+ queens', minCast: 10, castNote: 'Needs 10+ queens in your cast', formats: ['regular'], menu: 'challenges' },
       { id: 'goldenbalut',  label: 'Golden Balut',       note: 'One queen is guaranteed a finale spot', blockedNote: 'Must have a Top 4 or Lip Sync For The Crown finale', formats: ['regular'], finales: ['top4', 'crown'], menu: 'twists' },
       { id: 'congeniality', label: 'Miss Congeniality',  note: 'Awarded to the most congenial queen',        menu: 'finale' },
       { id: 'goldenboot',   label: 'Golden Boot',        note: 'Awarded to the worst look of the season', menu: 'finale' }
