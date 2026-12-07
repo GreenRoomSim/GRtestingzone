@@ -1129,8 +1129,7 @@ const GRX = (function () {
     let cut = null;
     let contenders = entries;
     if (cuts > 0 && entries.length > 3) {
-      cut = entries.filter(function (e) { return e.q.id !== state.balut; })
-                   .sort(function (a, b) { return a.resume - b.resume; })[0].q;
+      cut = entries.slice().sort(function (a, b) { return a.resume - b.resume; })[0].q;
       contenders = entries.filter(function (e) { return e.q !== cut; });
     }
     const finalists = contenders.map(function (e) { return e.q; });
@@ -1204,7 +1203,7 @@ const GRX = (function () {
       return { cut: [], ls1: f.matches[0].queens.slice(), ls2: f.matches[1].queens.slice(),
                win: f.matches[2].queens.slice() };
     }
-    return { cut: f.cut ? f.entrants.filter(function (id) { return id !== state.balut; }) : [], win: f.finalists.slice() };
+    return { cut: f.cut ? f.entrants.slice() : [], win: f.finalists.slice() };
   }
 
   // Lip Sync For The Crown: edits = { ls1: id, ls2: id, win: id }

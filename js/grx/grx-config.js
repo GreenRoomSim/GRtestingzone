@@ -265,7 +265,8 @@ const GRX_CONFIG = {
      only. When atQueens queens are left, the eliminated queens return as the
      Drag Council and each votes at random for one queen. A tie is a coin toss.
      The winner can't be LOW or BTM that week (she is shown as SAFE with a gold
-     ring) and can't be cut in a Top 4 finale: she is guaranteed a finale spot. */
+     ring), so she is guaranteed to reach the finale. Once there she is a normal
+     finalist: in a Top 4 finale she can still be cut in 4th. */
   goldenBalut: { id: 'goldenbalut', atQueens: 5, finales: ['top4', 'crown'] },
 
   finale: {
