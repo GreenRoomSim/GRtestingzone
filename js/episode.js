@@ -829,7 +829,10 @@ const Episode = (function () {
     // Appears after a short pause, underneath the cards
     if (scene.pause) stageBox.appendChild(make('p', 'scene-text pause-in', scene.pause));
 
-    if (scene.track) stageBox.appendChild(TrackRecord.build(season, queenData));
+    if (scene.track) {
+      stageBox.appendChild(TrackRecord.build(season, queenData));
+      stageBox.appendChild(TrackRecord.downloadButton(season, queenData));
+    }
 
     // Confetti for the winner reveal
     if (scene.confetti) stageBox.appendChild(makeConfetti());

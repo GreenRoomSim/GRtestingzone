@@ -242,6 +242,170 @@ const TrackRecord = (function () {
     return wrap;
   }
 
-  return { build: build };
+  /* ---------- Download as an image ----------
+     The table is built again OFF-SCREEN at the desktop layout (the phone
+     styles skip it, see track-record.css), the browser lays it out, and every
+     cell is then painted onto a canvas from its measured size and computed
+     colours. So the picture is the same on every device. */
+  function wrapLines(ctx, text, maxWidth) {
+    const lines = [];
+    String(text).split('\n').forEach(function (part) {
+      const words = part.split(/\s+/).filter(Boolean);
+      if (!words.length) { lines.push(''); return; }
+      let line = words[0];
+      for (let i = 1; i < words.length; i++) {
+        if (ctx.measureText(line + ' ' + words[i]).width <= maxWidth) line += ' ' + words[i];
+        else { lines.push(line); line = words[i]; }
+      }
+      lines.push(line);
+    });
+    return lines;
+  }
+
+  function fontOf(st) { return st.fontStyle + ' ' + st.fontWeight + ' ' + st.fontSize + ' ' + st.fontFamily; }
+
+  function drawText(ctx, text, st, x, y, w, h, align) {
+    ctx.font = fontOf(st);
+    ctx.fillStyle = st.color;
+    ctx.textBaseline = 'middle';
+    const padL = parseFloat(st.paddingLeft) || 0, padR = parseFloat(st.paddingRight) || 0;
+    const lines = wrapLines(ctx, text, w - padL - padR - 2);
+    const size = parseFloat(st.fontSize);
+    const lh = parseFloat(st.lineHeight) || size * 1.15;
+    let cy = y + h / 2 - (lines.length * lh) / 2 + lh / 2;
+    ctx.textAlign = align || 'center';
+    const tx = align === 'left' ? x + padL : x + w / 2;
+    lines.forEach(function (line) { ctx.fillText(line, tx, cy); cy += lh; });
+  }
+
+  // Photo cell: gradient + silhouette, then the photo covering it (like object-fit: cover, 50% 20%)
+  function drawPhotoCell(ctx, x, y, w, h, img, withPhoto) {
+    const g = ctx.createLinearGradient(x, y, x + w * 0.35, y + h);
+    g.addColorStop(0, '#d3e9dc'); g.addColorStop(1, '#8fc3a8');
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    if (withPhoto && img && img.complete && img.naturalWidth) {
+      const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+      const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      ctx.drawImage(img, x + (w - dw) * 0.5, y + (h - dh) * 0.2, dw, dh);
+      ctx.restore();
+      return;
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.beginPath(); ctx.arc(x + w * 0.5, y + h * 0.2 + w * 0.17, w * 0.17, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + w * 0.5, y + h * 1.0, w * 0.36, h * 0.34, 0, Math.PI, 0); ctx.fill();
+  }
+
+  function paint(root, withPhotos, scale) {
+    const rootRect = root.getBoundingClientRect();
+    const pad = 8;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil((rootRect.width + pad * 2) * scale);
+    canvas.height = Math.ceil((rootRect.height + pad * 2) * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.translate(pad - rootRect.left, pad - rootRect.top);
+
+    const cells = Array.from(root.querySelectorAll('th, td'));
+    cells.forEach(function (cell) {
+      const r = cell.getBoundingClientRect(), st = getComputedStyle(cell);
+      if (cell.classList.contains('cell-photo')) {
+        drawPhotoCell(ctx, r.left, r.top, r.width, r.height, cell.querySelector('img'), withPhotos);
+      } else {
+        ctx.fillStyle = st.backgroundColor; ctx.fillRect(r.left, r.top, r.width, r.height);
+      }
+      const text = cell.textContent;
+      if (text && text.trim()) drawText(ctx, text.trim(), st, r.left, r.top, r.width, r.height, 'center');
+    });
+    // Grid lines, then the thick line under the header, then the Golden Balut ring
+    cells.forEach(function (cell) {
+      const r = cell.getBoundingClientRect(), st = getComputedStyle(cell);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+      ctx.strokeRect(r.left + 0.5, r.top + 0.5, r.width - 1, r.height - 1);
+      const bw = parseFloat(st.borderBottomWidth) || 0;
+      if (bw > 1.5) { ctx.fillStyle = st.borderBottomColor; ctx.fillRect(r.left, r.bottom - bw, r.width, bw); }
+    });
+    cells.forEach(function (cell) {
+      if (!cell.classList.contains('p-balut')) return;
+      const r = cell.getBoundingClientRect();
+      ctx.strokeStyle = '#ffed00'; ctx.lineWidth = 4;
+      ctx.strokeRect(r.left + 2, r.top + 2, r.width - 4, r.height - 4);
+    });
+    // "Altered by the user" note
+    const note = root.querySelector('.track-note');
+    if (note) {
+      const r = note.getBoundingClientRect();
+      drawText(ctx, note.textContent, getComputedStyle(note), r.left, r.top, r.width, r.height, 'left');
+    }
+    return canvas;
+  }
+
+  function toBlob(canvas) {
+    return new Promise(function (resolve, reject) {
+      try { canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error('no image')); }, 'image/png'); }
+      catch (e) { reject(e); }
+    });
+  }
+
+  function exportPng(season, lookup) {
+    const holder = make('div', 'track-export-holder');
+    const built = build(season, lookup);
+    const wrap = built.classList.contains('track-wrap') ? built : built.querySelector('.track-wrap');
+    wrap.classList.add('track-export');
+    holder.appendChild(built);
+    document.body.appendChild(holder);
+
+    const imgs = Array.from(holder.querySelectorAll('img'));
+    const loaded = Promise.all(imgs.map(function (img) {
+      return img.complete ? null : new Promise(function (done) {
+        img.addEventListener('load', done); img.addEventListener('error', done); setTimeout(done, 6000);
+      });
+    }));
+    const fonts = document.fonts && document.fonts.load
+      ? Promise.all(['400 13px Rubik', '500 13px Rubik', '700 13px Rubik', '900 13px Rubik'].map(function (f) { return document.fonts.load(f).catch(function () {}); }))
+      : Promise.resolve();
+
+    return Promise.all([loaded, fonts]).then(function () {
+      const scale = 2;
+      // Photos from another origin / a local file would block saving: then save without photos
+      return toBlob(paint(built, true, scale)).catch(function () { return toBlob(paint(built, false, scale)); });
+    }).then(function (blob) {
+      holder.remove();
+      return blob;
+    }, function (err) { holder.remove(); throw err; });
+  }
+
+  function saveBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+  }
+
+  // The "Download image" button (put it under the table)
+  function downloadButton(season, lookup) {
+    const row = make('div', 'track-actions');
+    const btn = make('button', 'btn small', 'Download image');
+    btn.type = 'button';
+    btn.addEventListener('click', function () {
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      exportPng(season, lookup).then(function (blob) {
+        saveBlob(blob, 'greenroom-track-record.png');
+        btn.textContent = 'Download image';
+      }).catch(function (err) {
+        console.error('Track record image failed:', err);
+        btn.textContent = 'Could not save. Try again';
+      }).then(function () { btn.disabled = false; });
+    });
+    row.appendChild(btn);
+    return row;
+  }
+
+  return { build: build, exportPng: exportPng, downloadButton: downloadButton };
 
 })();
