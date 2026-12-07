@@ -6,7 +6,8 @@
      1. Button clicks (anything with data-goto="screen-name")
      2. Keyboard shortcuts
      3. Online indicator
-     4. Start the app
+     4. Web app: offline support
+     5. Start the app
 
    Plain scripts (no modules), so index.html also works when opened
    straight from a folder, not just from GitHub Pages.
@@ -52,7 +53,16 @@ document.addEventListener('keydown', function (event) {
 })();
 
 
-/* ---------- 4. Start the app ---------- */
+/* ---------- 4. Web app: offline support (sw.js) ----------
+   Only on a real website (https). Opening index.html straight from a folder skips it. */
+if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () { /* offline support just stays off */ });
+  });
+}
+
+
+/* ---------- 5. Start the app ---------- */
 Setup.init();    // build the season settings (left of the setup screen)
 Cast.init();     // build the queen cards (right of the setup screen)
 Episode.init();  // basic episode screen (GRX test UI)
