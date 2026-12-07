@@ -9,6 +9,7 @@
 .episode-stage {
   width: min(100%, var(--page-width));
   min-height: 56vh;
+  min-height: 56dvh;
   display: flex;
   flex-direction: column;
   align-items: center;

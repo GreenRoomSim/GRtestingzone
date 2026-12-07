@@ -7,7 +7,8 @@
      3. Screens (show/hide + switching animation)
      4. Buttons (shared 3D look)
      5. Version label
-     6. Accessibility (reduced motion)
+     6. Touch screens
+     7. Accessibility (reduced motion)
    ========================================================================== */
 
 
@@ -62,6 +63,8 @@
 html, body {
   margin: 0;
   min-height: 100%;
+  -webkit-text-size-adjust: 100%;      /* phones: don't inflate text on rotate */
+  text-size-adjust: 100%;
 }
 
 body {
@@ -87,6 +90,7 @@ body::after {
 .screen {
   display: none;
   min-height: 100vh;
+  min-height: 100dvh;                  /* phones: ignores the collapsing address bar */
   flex-direction: column;
   align-items: center;
   padding: clamp(24px, 5vh, 64px) clamp(18px, 5vw, 80px);
@@ -206,7 +210,14 @@ body::after {
 }
 
 
-/* ---------- 6. Accessibility ---------- */
+/* ---------- 6. Touch screens: easier to tap ---------- */
+@media (pointer: coarse) {
+  .btn.small { padding: 14px 24px; }
+  .chip { padding: 10px 14px; }
+}
+
+
+/* ---------- 7. Accessibility ---------- */
 @media (prefers-reduced-motion: reduce) {
   .screen.is-active { animation: none; }
   .btn { transition: none; }

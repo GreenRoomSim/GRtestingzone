@@ -161,3 +161,49 @@
 
 /* Golden Balut: yellow ring on the cell of the episode she received it */
 .track td.p-balut { box-shadow: inset 0 0 0 4px #ffed00; }
+
+/* ---------- 5. Phones: a track record you can actually read ----------
+   Smaller cells, and Rank / Contestant / photo stay put on the left while
+   you swipe sideways through the episodes. */
+@media (max-width: 760px) {
+  :root {
+    --tr-rank-w: 34px;
+    --tr-name-w: 72px;
+    --tr-photo-w: 46px;
+    --tr-ep-w: 52px;
+    --tr-finale-w: 64px;
+    --tr-row-h: 60px;
+  }
+
+  .track-wrap {
+    display: block;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    border-radius: 6px;
+  }
+
+  /* Sticky cells lose their borders in collapsed mode, so draw them ourselves */
+  .track { border-collapse: separate; border-spacing: 0; font-size: 11px; }
+  .track th, .track td { border-width: 0 1px 1px 0; }
+
+  .track thead .head-main th { height: 34px; font-size: 11px; }
+  .track thead .head-main th.col-title { height: 60px; font-size: 11px; padding: 0 2px; }
+  .track thead .head-sub th { height: 26px; font-size: 9px; padding: 0 2px; overflow: hidden; }
+
+  .cell-rank { font-size: 10px; }
+  .cell-name { padding: 0 4px; font-size: 11px; line-height: 1.15; overflow-wrap: anywhere; }
+  .p-winner, .p-runner, .p-guest, .p-finale-elim { font-size: 10px; }
+  .p-lost-r1, .p-miss-con, .p-golden-boot { font-size: 9px; }
+
+  /* Left columns stay in view while swiping */
+  .track thead .head-main th.col-title:first-child,
+  .track tbody td.cell-rank { position: sticky; left: 0; z-index: 3; }
+  .track thead .head-main th.col-title:nth-child(2) { position: sticky; left: var(--tr-rank-w); z-index: 3; }
+  .track tbody td.cell-name  { position: sticky; left: var(--tr-rank-w); z-index: 3; }
+  .track tbody td.cell-photo { position: sticky; left: calc(var(--tr-rank-w) + var(--tr-name-w)); z-index: 3; }
+  .track thead th.col-title { background: var(--tr-head-bg); }
+
+  /* A soft edge shows where the fixed columns end */
+  .track tbody td.cell-photo,
+  .track thead .head-main th.col-title:nth-child(2) { box-shadow: 3px 0 4px -2px rgba(0, 0, 0, 0.25); }
+}
