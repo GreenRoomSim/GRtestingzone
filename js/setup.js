@@ -62,11 +62,17 @@ const Setup = (function () {
 
   // The "coming soon" popup: made once, the first time it is needed
   let dialog = null;
+  let dialogTitle = null;
   let dialogText = null;
 
   function showComingSoon(label) {
+    showNotice('Coming soon', label + ': this feature is still in development and is coming soon.');
+  }
+
+  // A small popup with a title and a message (coming soon, or "you need N queens")
+  function showNotice(title, message) {
     if (typeof HTMLDialogElement === 'undefined') {            // very old browsers
-      window.alert(label + ': this feature is still in development and is coming soon.');
+      window.alert(message);
       return;
     }
     if (!dialog) {
@@ -75,8 +81,9 @@ const Setup = (function () {
 
       const icon = make('span', 'modal-icon');
       icon.innerHTML = LOCK_ICON;
-      const title = make('h3', 'modal-title', 'Coming soon');
-      title.id = 'modal-title';
+      const heading = make('h3', 'modal-title', title);
+      heading.id = 'modal-title';
+      dialogTitle = heading;
       dialogText = make('p', 'modal-text');
       const dismiss = make('button', 'btn small modal-dismiss', 'Dismiss');
       dismiss.type = 'button';
@@ -88,12 +95,13 @@ const Setup = (function () {
       dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
 
       dialog.appendChild(icon);
-      dialog.appendChild(title);
+      dialog.appendChild(heading);
       dialog.appendChild(dialogText);
       dialog.appendChild(dismiss);
       document.body.appendChild(dialog);
     }
-    dialogText.textContent = label + ': this feature is still in development and is coming soon.';
+    dialogTitle.textContent = title;
+    dialogText.textContent = message;
     dialog.showModal();
   }
 
@@ -226,8 +234,18 @@ const Setup = (function () {
         }
         opt.classList.toggle('opt--disabled', blocked);
         const text = !blocked ? (c.note || '') : ((!finaleOk(c) ? c.blockedNote : c.castNote) || c.note || '');
+        // Clicking a greyed-out choice explains why (a disabled input can't be clicked, but its label can)
+        opt.dataset.blockMsg = blocked ? (c.popupNote || text) : '';
+        opt.style.cursor = blocked ? 'pointer' : '';
+        if (!opt.dataset.noticeBound) {
+          opt.dataset.noticeBound = '1';
+          opt.addEventListener('click', function () {
+            if (opt.dataset.blockMsg) showNotice('Not available', opt.dataset.blockMsg);
+          });
+        }
         let note = opt.querySelector('.opt-note');
-        if (!note && blocked && text) {                        // choices with no note get one while blocked
+        // Menu choices show the reason underneath; Format/Premiere buttons stay clean (popup only)
+        if (!note && blocked && text && c.menu) {
           note = make('span', 'opt-note');
           note.dataset.added = '1';
           opt.querySelector('.opt-text').appendChild(note);
